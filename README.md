@@ -47,12 +47,13 @@ Pick one source and stay with it: the F-Droid build is signed with F-Droid's key
 
 ## Supported printers
 
-Two families, each with its own protocol:
+Three families, each with its own print-head geometry:
 
 - **Marklife P15, P12, L13** thermal label printers, 12 mm tape and a 96-dot print head. Only the P15 is verified on-device so far; the other two use the same protocol.
+- **GOOJPRT PT-210**, continuous 58 mm receipt rolls and a 384-dot (48 mm) print head.
 - **Dymo LetraTag 200B**, 12 mm tape and a 30-dot print head. Implemented from the published protocol description and not yet verified on-device, so treat it as untested.
 
-A label remembers which printer it was designed for, because the two print heads are different sizes. Existing labels stay Marklife labels and are unaffected.
+A label remembers which printer it was designed for, so its rendering matches that printer's print-head resolution. Existing labels stay Marklife labels and are unaffected.
 
 Requires Android 8.0 (API 26) or newer and a device with Bluetooth Low Energy.
 

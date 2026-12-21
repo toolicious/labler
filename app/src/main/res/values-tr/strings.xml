@@ -317,6 +317,7 @@
     <string name="length_range">%1$d-%2$d mm</string>
     <string name="length_over">%1$d mm üzeri</string>
     <string name="family_phomemo">Marklife</string>
+    <string name="family_goojprt">GOOJPRT</string>
     <string name="family_dymo">Dymo</string>
     <string name="field_margin_mm">Kenar boşluğu (mm)</string>
     <string name="cd_more">Bir artır</string>

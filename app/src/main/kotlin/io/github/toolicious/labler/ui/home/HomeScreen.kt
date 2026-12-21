@@ -394,7 +394,7 @@ fun HomeScreen(
         LabelDialog(
             title = stringResource(R.string.dialog_new_title),
             initialName = "",
-            initialSpec = LabelSpec.forFamily(savedPrinter?.family ?: PrinterFamily.DEFAULT),
+            initialSpec = LabelSpec.forFamily(savedPrinter?.effectiveFamily ?: PrinterFamily.DEFAULT),
             onDismiss = { showNewDialog = false },
             onConfirm = { name, spec ->
                 showNewDialog = false
@@ -1066,6 +1066,7 @@ private fun sortIcon(sort: TemplateSort) = when (sort) {
 
 private fun familyLabel(family: PrinterFamily) = when (family) {
     PrinterFamily.PHOMEMO -> R.string.family_phomemo
+    PrinterFamily.GOOJPRT -> R.string.family_goojprt
     PrinterFamily.DYMO -> R.string.family_dymo
 }
 

@@ -135,9 +135,18 @@ object PhomemoProtocol : PrinterProtocol {
      *   When null the output is byte-identical to a job without density (default print path).
      */
     override fun buildJob(image: MonoImage, media: MediaType, density: Int?): ByteArray {
+        return buildJobForGeometry(image, media, density, geometry)
+    }
+
+    internal fun buildJobForGeometry(
+        image: MonoImage,
+        media: MediaType,
+        density: Int?,
+        geometry: HeadGeometry,
+    ): ByteArray {
         require(media in supportedMedia) { "$media is not supported by $family" }
-        require(image.height == HEAD_DOTS) {
-            "Image must be $HEAD_DOTS dots high, was ${image.height}"
+        require(image.height == geometry.headDots) {
+            "Image must be ${geometry.headDots} dots high, was ${image.height}"
         }
         val payload = packColumns(image)
         val out = ByteArrayOutputStream(payload.size + 52)

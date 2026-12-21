@@ -325,6 +325,7 @@
     <string name="length_range">%1$d-%2$d mm</string>
     <string name="length_over">%1$d mm 초과</string>
     <string name="family_phomemo">Marklife</string>
+    <string name="family_goojprt">GOOJPRT</string>
     <string name="family_dymo">Dymo</string>
     <string name="field_margin_mm">여백 (mm)</string>
     <string name="cd_more">하나 늘리기</string>

@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import io.github.toolicious.labler.model.LabelFont
 import io.github.toolicious.labler.printer.DeviceNames
 import io.github.toolicious.labler.printer.PrinterFamily
+import io.github.toolicious.labler.printer.PrinterProtocols
 import io.github.toolicious.labler.printer.ProtocolTuning
 import io.github.toolicious.labler.printer.Tunable
 import kotlinx.coroutines.flow.Flow
@@ -21,7 +22,11 @@ data class SavedPrinter(
     val name: String,
     /** Absent for a printer paired before the app knew about families, hence the default. */
     val family: PrinterFamily = PrinterFamily.DEFAULT,
-)
+) {
+    /** Re-resolves older fallback assignments now that the advertised name has a known family. */
+    val effectiveFamily: PrinterFamily
+        get() = PrinterProtocols.matchName(name)?.family ?: family
+}
 
 /** How the saved labels are laid out on the overview. */
 enum class TemplateViewMode {
