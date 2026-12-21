@@ -38,6 +38,7 @@
     <string name="menu_duplicate">复制</string>
     <string name="menu_export">导出</string>
     <string name="menu_delete">删除</string>
+    <string name="menu_delete_prefix">删除：</string>
     <string name="toast_export_failed">导出失败：%1$s</string>
     <string name="toast_export_ok">已导出。</string>
     <string name="toast_import_failed">导入失败：%1$s</string>
@@ -54,6 +55,18 @@
     <string name="field_length_mm">长度 (mm)</string>
     <string name="media_die_cut">模切标签</string>
     <string name="media_continuous">连续</string>
+    <string name="field_media">纸张</string>
+    <string name="field_tape_width">标签带宽度（高度）</string>
+    <string name="field_length">长度</string>
+    <string name="length_variable">可变</string>
+    <string name="length_fixed">固定</string>
+    <string name="length_manual">手动</string>
+    <string name="length_hint_variable">随内容自动加长，但不会短于此数值。</string>
+    <string name="length_hint_manual">在编辑器中拖动边缘，双击可让边缘贴合内容。</string>
+    <string name="length_hint_fixed">始终为此长度，与内容无关。</string>
+    <string name="edge_start">起点</string>
+    <string name="edge_end">终点</string>
+    <string name="field_min_length_mm">最小长度（mm）</string>
 
     <!-- Editor -->
     <string name="group_add">添加</string>
@@ -62,7 +75,8 @@
     <string name="add_symbol">符号</string>
     <string name="add_frame">边框</string>
     <string name="element_frame">边框</string>
-    <string name="editor_hint">点按标签上的元素，或从上方添加。选中的元素可拖动；右下角的手柄用于缩放。</string>
+    <string name="editor_hint">在标签上添加元素，直接点按或从列表中选择，拖动移动，用角上的手柄缩放。</string>
+    <string name="editor_hint_free_move">双击并按住第二次点按后拖动，即可自由移动，不会吸附。</string>
     <string name="group_format">格式</string>
     <string name="group_align">对齐</string>
     <string name="group_variables">变量</string>
@@ -101,6 +115,7 @@
     <string name="var_time">time</string>
     <string name="var_number">#</string>
     <string name="var_var">var</string>
+    <string name="var_format_hint">长按可选择其他格式</string>
     <string name="symbol_current">当前符号</string>
     <string name="action_choose_symbol">选择符号 …</string>
     <string name="symbol_field">表情符号或字符</string>
@@ -116,6 +131,10 @@
     <string name="cat_misc">其他</string>
     <string name="tab_symbols">符号</string>
     <string name="tab_emojis">表情符号</string>
+    <string name="tab_icons">图标</string>
+    <string name="icon_search_hint">搜索图标</string>
+    <string name="icon_recent_removed">已从最近使用中移除：%1$s</string>
+    <string name="icon_search_english">图标名称和关键词均为英文。</string>
     <string name="cat_smileys">笑脸</string>
     <string name="cat_animals">动物与自然</string>
     <string name="cat_food">食物</string>
@@ -126,6 +145,7 @@
     <!-- Print dialog -->
     <string name="print_title">打印：%1$s</string>
     <string name="print_preview">预览（%1$d mm，按打印效果的 1 位）：</string>
+    <string name="print_preview_auto">预览（%1$d mm 可变，按打印效果的 1 位）：</string>
     <string name="print_paper">纸张：</string>
     <string name="print_copies">份数：</string>
     <string name="print_counter_start">编号从 %1$d 开始</string>
@@ -145,11 +165,35 @@
     <string name="info_firmware">固件：%1$s</string>
     <string name="info_serial">序列号：%1$s</string>
     <string name="info_hardware">硬件：%1$s</string>
+    <!-- Fonts -->
+    <string name="settings_fonts">字体</string>
+    <string name="fonts_manage">管理自定义字体</string>
+    <string name="fonts_title">管理字体</string>
+    <string name="fonts_add">添加字体</string>
+    <string name="fonts_empty">还没有自定义字体。点击上方的“+”，从设备中添加 TTF 或 OTF 文件。</string>
+    <string name="fonts_source">文件：%1$s</string>
+    <string name="fonts_rename">重命名</string>
+    <string name="fonts_rename_title">显示名称</string>
+    <string name="fonts_rename_hint">留空即可恢复使用字体文件中的名称。</string>
+    <string name="fonts_replace">替换文件</string>
+    <string name="fonts_delete">移除</string>
+    <string name="fonts_delete_title">移除“%1$s”？</string>
+    <string name="fonts_delete_message">模板会保留引用，重新添加该字体后会再次显示。</string>
+    <string name="fonts_missing_hint">缺少字体“%1$s”，正在显示默认字体。</string>
+    <string name="toast_font_added">已添加 %1$s</string>
+    <string name="toast_fonts_added">已添加 %1$d 个字体</string>
+    <string name="toast_fonts_added_partial">已添加 %2$d 个字体中的 %1$d 个</string>
+    <string name="err_font_invalid">不是有效的字体文件</string>
+    <string name="err_font_too_large">字体文件过大（最大 32 MB）</string>
+    <string name="err_font_duplicate">“%1$s”已存在</string>
+
     <string name="settings_diagnostics">诊断</string>
     <string name="settings_testtools">测试打印工具（几何图案）</string>
     <string name="settings_experimental">实验性</string>
     <string name="settings_experimental_hint">实验性打印机命令，未在 P15 上验证。仅在已连接打印机时使用；不确定就忽略。</string>
-    <string name="exp_learn_gap">校准标签间隙</string>
+    <string name="exp_density_value">打印浓度：%1$s</string>
+    <string name="exp_density_off">关闭</string>
+    <string name="exp_density_hint">测试 P15 是否接受 0x1F 浓度命令。0 = 关闭（标准打印不变），1 到 15 = 更深。下次打印时生效。</string>
     <string name="settings_about">关于</string>
     <string name="about_text">LaBLEr %1$s\n\n通过 Bluetooth LE 用于 P15 标签打印机的独立 FOSS 应用。该协议是从 BleWebler 逆向工程得到的，BleWebler 是一个无需安装、在 Chrome 浏览器中运行的网页版。未使用任何代码。</string>
     <string name="scan_title">查找打印机</string>
@@ -166,7 +210,7 @@
 
     <!-- Test print -->
     <string name="testprint_title">测试打印</string>
-    <string name="testprint_geometry">几何测试图案（40 mm）</string>
+    <string name="testprint_geometry">几何测试图案（%1$d mm）</string>
     <string name="testprint_text_label">文本样本</string>
     <string name="testprint_show">显示预览</string>
 
@@ -218,7 +262,7 @@
     <string name="print_need_printer">必须连接打印机才能打印。</string>
     <string name="perm_bluetooth_missing">缺少蓝牙权限。没有它就无法连接打印机。</string>
     <string name="print_printer_settings">打印机设置</string>
-    <string name="prop_barcode_caption">显示文本</string>
+    <string name="prop_barcode_caption">说明文字</string>
     <string name="prop_barcode_data">内容</string>
     <string name="prop_barcode_type">类型</string>
     <string name="prop_image_threshold">阈值</string>
@@ -244,4 +288,73 @@
     <string name="qr_url">URL</string>
     <string name="qr_wifi_pw_error_wep">5 或 13 个字符</string>
     <string name="qr_wifi_pw_error_wpa">8 到 63 个字符</string>
+    <string name="cd_view_options">显示</string>
+    <string name="cd_sort_options">排序</string>
+    <string name="cd_filter_options">筛选</string>
+    <string name="cd_sort_reset">重置排序</string>
+    <string name="cd_filter_reset">重置筛选</string>
+    <string name="menu_view_tiles">平铺</string>
+    <string name="menu_view_list">列表</string>
+    <string name="sort_name">名称</string>
+    <string name="sort_updated">修改时间</string>
+    <string name="sort_prints">打印次数</string>
+    <string name="menu_history">打印记录</string>
+    <string name="filter_title">筛选</string>
+    <string name="filter_media">纸张</string>
+    <string name="filter_width">色带宽度</string>
+    <string name="filter_length">长度</string>
+    <string name="filter_printer">打印机</string>
+    <string name="filter_other">更多</string>
+    <string name="filter_favorites_only">仅收藏</string>
+    <string name="filter_has_code">含条码</string>
+    <string name="filter_reset">重置</string>
+    <string name="filter_matches">%1$d 个标签</string>
+    <string name="filter_width_mm">%1$d mm</string>
+    <string name="filter_option_count">%1$s (%2$d)</string>
+    <string name="length_upto">不超过 %1$d mm</string>
+    <string name="length_range">%1$d-%2$d mm</string>
+    <string name="length_over">超过 %1$d mm</string>
+    <string name="family_phomemo">Marklife</string>
+    <string name="family_dymo">Dymo</string>
+    <string name="field_margin_mm">边距 (mm)</string>
+    <string name="cd_more">加一</string>
+    <string name="cd_less">减一</string>
+    <string name="settings_calibration">校准</string>
+    <string name="settings_calibration_hint">没有打印机就无法确定的数值。修改从下次打印开始生效。留空则使用应用自带的数值。</string>
+    <string name="calib_reset">恢复默认值</string>
+    <string name="calib_reset_length">重置</string>
+    <string name="calib_reset_confirm_title">要重置校准吗？</string>
+    <string name="calib_reset_confirm_text">打印长度将重新按默认值计算。</string>
+    <string name="calib_default">默认：%1$s</string>
+    <string name="calib_dots_per_mm">每毫米点数</string>
+    <string name="calib_length_title">校准打印长度</string>
+    <string name="calib_length_action">校准</string>
+    <string name="calib_length_body">测量下边缘两个标记之间的距离，从中心到中心。应该约为 %1$s mm，但请填写实际测得的长度（例如 %2$s mm），这样打印会更准确。</string>
+    <string name="calib_length_field">测得的长度</string>
+    <string name="calib_length_implausible">这与预期的 %1$s mm 相差很远。是否测量了上边缘的毫米刻度，而不是下面的两个标记？</string>
+    <string name="calib_length_current">%1$s 而不是 %2$s 点每毫米</string>
+    <string name="calib_length_dpi">（%1$s 而不是 %2$s dpi）</string>
+    <string name="calib_length_measured">上次测量：%1$s mm</string>
+    <string name="calib_length_none">未校准，使用默认值</string>
+    <string name="calib_head_dots">打印头宽度上的可打印点数</string>
+    <string name="calib_row_bit_offset">列内的行偏移</string>
+    <string name="calib_reverse_column_bytes">反转一列的字节顺序</string>
+    <string name="calib_await_print_result">等待打印机报告结果</string>
+    <string name="about_thanks_title">致谢</string>
+    <string name="about_thanks_dymo">%1$s 提供了 LetraTag 200B 协议</string>
+    <string name="err_printer_mismatch">此标签是为另一台打印机设计的</string>
+    <string name="err_media_unsupported">已连接的打印机不支持这种纸张</string>
+    <string name="err_mtu_too_small">此手机为这台打印机协商的蓝牙数据包过小（需要 %1$d 字节）</string>
+    <string name="err_no_cassette">打印机中没有色带盒</string>
+    <string name="err_battery_too_low">电量过低，无法打印</string>
+    <string name="err_print_canceled">已在打印机上取消打印</string>
+    <string name="code_hint_qr">正方形，容量最大</string>
+    <string name="code_hint_rmqr">在窄带上也能保持大点</string>
+    <string name="code_hint_datamatrix">紧凑，工业中常见</string>
+    <string name="code_hint_code128">任意文本，通常的选择</string>
+    <string name="code_hint_ean13">零售，正好 13 位数字</string>
+    <string name="code_hint_upca">零售，正好 12 位数字</string>
+    <string name="code_hint_code39">大写字母和数字，广泛可读</string>
+    <string name="code_hint_itf">仅数字，且必须是偶数个</string>
+    <string name="size_auto">自动</string>
 </resources>

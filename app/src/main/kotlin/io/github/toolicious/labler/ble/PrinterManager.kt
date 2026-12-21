@@ -10,7 +10,9 @@ import io.github.toolicious.labler.R
 import io.github.toolicious.labler.data.SettingsRepository
 import io.github.toolicious.labler.printer.MediaType
 import io.github.toolicious.labler.printer.MonoImage
-import io.github.toolicious.labler.printer.PrintJobBuilder
+import io.github.toolicious.labler.printer.PrintResult
+import io.github.toolicious.labler.printer.PrinterFamily
+import io.github.toolicious.labler.printer.PrinterProtocols
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -91,7 +93,10 @@ class PrinterManager(
             bleLog("arming background reconnect for ${saved.name} / ${saved.address}")
             val device = adapter.getRemoteDevice(saved.address)
             runCatching {
-                connectInternal(device, saved.name, autoConnect = true, connectTimeoutMs = null, retries = 1)
+                connectInternal(
+                    device, saved.name, saved.family,
+                    autoConnect = true, connectTimeoutMs = null, retries = 1,
+                )
             }.onFailure {
                 bleLog("background reconnect ended: ${it.message}")
             }
@@ -109,7 +114,7 @@ class PrinterManager(
                 showTransientError(context.getString(R.string.err_bt_off))
                 return@launch
             }
-            runCatching { connect(adapter.getRemoteDevice(saved.address), saved.name) }
+            runCatching { connect(adapter.getRemoteDevice(saved.address), saved.name, saved.family) }
         }
     }
 
@@ -121,38 +126,46 @@ class PrinterManager(
     }
 
     /** Connects actively with a short timeout per attempt and 3 attempts; throws on failure. */
-    suspend fun connect(device: BluetoothDevice, name: String) {
+    suspend fun connect(device: BluetoothDevice, name: String, family: PrinterFamily) {
         reconnectJob?.cancelAndJoin()
-        connectInternal(device, name, autoConnect = false, connectTimeoutMs = 6_000, retries = 3)
+        connectInternal(device, name, family, autoConnect = false, connectTimeoutMs = 6_000, retries = 3)
     }
 
     private suspend fun connectInternal(
         device: BluetoothDevice,
         name: String,
+        family: PrinterFamily,
         autoConnect: Boolean,
         connectTimeoutMs: Long?,
         retries: Int,
     ) {
+        val protocol = PrinterProtocols.of(family)
         var lastError: Throwable? = null
         for (attempt in 1..retries) {
             if (!autoConnect) _state.value = PrinterState.Connecting(attempt)
             try {
-                val conn = PrinterConnection.open(context, device, autoConnect, connectTimeoutMs)
+                val conn = PrinterConnection.open(
+                    context, device, protocol, autoConnect, connectTimeoutMs, log = ::bleLog,
+                )
                 _state.value = PrinterState.Connecting(attempt)
                 connection = conn
-                val sc = StatusClient(conn.client)
-                statusClient = if (sc.initialize()) sc else null
-                settings.savePrinter(device.address, name)
+                // Built for anything the printer might say, whether that is an answer to a
+                // query or an unprompted verdict on a finished job.
+                statusClient = StatusClient(conn.client, conn.uuids, protocol)
+                    .takeIf { it.initialize() }
+                settings.savePrinter(device.address, name, family)
                 bleLog("printer connected and ready: $name")
-                _state.value = PrinterState.Ready(name, device.address, null)
+                _state.value = PrinterState.Ready(name, device.address, null, family)
                 watchDisconnect(conn)
-                startBatteryPolling()
-                fetchStatusOnce()
+                if (protocol.statusQueries != null) {
+                    startBatteryPolling()
+                    fetchStatusOnce()
+                }
                 return
             } catch (c: CancellationException) {
                 connection?.close()
                 connection = null
-                // Do not leave a cancelled active attempt stuck as "Connecting".
+                // Do not leave a canceled active attempt stuck as "Connecting".
                 if (!autoConnect && _state.value is PrinterState.Connecting) {
                     _state.value = PrinterState.Disconnected
                 }
@@ -166,6 +179,10 @@ class PrinterManager(
         }
         if (!autoConnect) {
             showTransientError(lastError?.message ?: context.getString(R.string.err_connect_failed))
+            // connect() canceled the background reconnect before trying actively, so restore it
+            // after a failure. Otherwise one failed tap leaves the app deaf to the printer
+            // returning. Cannot recurse: the retry it starts runs with autoConnect = true.
+            startBackgroundReconnect()
         }
         throw lastError ?: IllegalStateException(context.getString(R.string.err_connect_failed))
     }
@@ -191,48 +208,110 @@ class PrinterManager(
             val ready = _state.value as? PrinterState.Ready
                 ?: error(context.getString(R.string.err_not_connected))
             val conn = connection ?: error(context.getString(R.string.err_not_connected))
+            val protocol = conn.protocol
+            // Checked before the try, so a label meant for another printer reports the mismatch
+            // instead of tearing down a perfectly good connection.
+            if (images.any { it.height != protocol.geometry.headDots }) {
+                error(context.getString(R.string.err_printer_mismatch))
+            }
+            if (media !in protocol.supportedMedia) {
+                error(context.getString(R.string.err_media_unsupported))
+            }
             try {
-                val payloads = images.map { PrintJobBuilder.buildJob(it, media) }
+                // Experimental 0x1F darkness: 0 (off) keeps the default print path byte-for-byte.
+                val density = settings.printDensity.first().takeIf { it in 1..15 }
+                val payloads = images.map { protocol.buildJob(it, media, density) }
+                bleLog(
+                    "printing ${payloads.size} job(s) of ${payloads.first().size} bytes " +
+                        "as ${protocol.framePayload(payloads.first(), conn.chunkSize).size} writes"
+                )
                 _state.value = PrinterState.Printing(0f, 1, payloads.size)
                 gattExclusive.withLock {
-                    PrintJobSender.sendAll(conn, payloads) { progress, jobIndex ->
-                        _state.value = PrinterState.Printing(progress, jobIndex, payloads.size)
+                    val send: suspend () -> Unit = {
+                        PrintJobSender.sendAll(conn, payloads) { progress, jobIndex ->
+                            _state.value = PrinterState.Printing(progress, jobIndex, payloads.size)
+                        }
+                    }
+                    val listener = statusClient.takeIf { protocol.awaitsPrintResult }
+                    if (listener != null) {
+                        val timeout = protocol.printResultTimeoutMs(images.first().width) *
+                            payloads.size
+                        val result = listener.awaitPrintResult(timeout, send)
+                        bleLog("print result: " + (result?.name ?: "none within $timeout ms"))
+                        if (result != null && !result.printed) {
+                            throw PrintRefused(printResultMessage(result))
+                        }
+                    } else {
+                        send()
                     }
                 }
                 _state.value = ready.copy(batteryPercent = lastBattery ?: ready.batteryPercent)
             } catch (c: CancellationException) {
                 throw c
+            } catch (refused: PrintRefused) {
+                // The printer said no over a link that works, so the link stays. Sending it
+                // through the same path as a broken connection cost a full reconnect after every
+                // refused job, and the next attempt then had to wait for that first.
+                showTransientError(refused.reason, back = ready)
+                throw refused
             } catch (t: Throwable) {
                 disconnectInternal()
                 showTransientError(t.message ?: context.getString(R.string.err_print_failed))
+                // Arm the reconnect here rather than leaving it to watchDisconnect: tearing the
+                // connection down above clears `connection`, so the watcher's identity check no
+                // longer matches (and gatt.close() usually suppresses its callback anyway).
+                // Without this the printer coming back on is only noticed on the next resume.
+                startBackgroundReconnect()
                 throw t
             }
         }
         job.await()
     }
 
-    /** Raw command to the print characteristic (for experimental features). */
-    suspend fun sendCommand(bytes: ByteArray) {
-        check(_state.value is PrinterState.Ready) { context.getString(R.string.err_not_connected) }
-        val conn = connection ?: error(context.getString(R.string.err_not_connected))
-        gattExclusive.withLock {
-            conn.client.writeCharacteristic(conn.writeChar, bytes)
-        }
-    }
+    /**
+     * The printer turning a job down. Its own doing and not a fault of the connection, which is
+     * why this leaves the link alone where a transport error tears it down.
+     */
+    private class PrintRefused(val reason: String) : Exception(reason)
 
-    private fun showTransientError(message: String) {
+    /**
+     * What the printer reported back, as something to put in front of the user. Only reached for
+     * a result that did not print, so anything the codes do not name falls to the refusal text
+     * rather than to the one a broken connection uses.
+     */
+    private fun printResultMessage(result: PrintResult): String = context.getString(
+        when (result) {
+            PrintResult.NO_CASSETTE -> R.string.err_no_cassette
+            PrintResult.LOW_BATTERY -> R.string.err_battery_too_low
+            PrintResult.CANCELLED -> R.string.err_print_canceled
+            else -> R.string.err_print_refused
+        }
+    )
+
+    /**
+     * Shows [message] for a moment and then goes back to [back], which is where the printer
+     * really is once the message has had its time.
+     */
+    private fun showTransientError(
+        message: String,
+        back: PrinterState = PrinterState.Disconnected,
+    ) {
         val error = PrinterState.Error(message)
         _state.value = error
         scope.launch {
             delay(4_000)
-            _state.compareAndSet(error, PrinterState.Disconnected)
+            _state.compareAndSet(error, back)
         }
     }
 
     private fun watchDisconnect(conn: PrinterConnection) {
         scope.launch {
             conn.client.connectionChanges.first { it.newState == BluetoothProfile.STATE_DISCONNECTED }
-            if (connection === conn && _state.value is PrinterState.Ready) {
+            // Printing counts as well: losing the link mid-job used to fall through here and
+            // leave the state stuck on "Printing" forever, because the job itself was already
+            // dead. The job's own error handling still runs and shows the message.
+            val st = _state.value
+            if (connection === conn && (st is PrinterState.Ready || st is PrinterState.Printing)) {
                 disconnectInternal()
                 _state.value = PrinterState.Disconnected
                 // Unexpected loss (printer switched off): wait for its return.
@@ -295,5 +374,13 @@ class PrinterManager(
         connection = null
         statusClient = null
         _printerInfo.value = null
+    }
+
+    private companion object {
+        /**
+         * How long to wait for a printer that reports back. It only answers once the tape is
+         * through, and a long label takes its time, so this is generous; running out is treated
+         * as a print that went fine rather than as a failure.
+         */
     }
 }

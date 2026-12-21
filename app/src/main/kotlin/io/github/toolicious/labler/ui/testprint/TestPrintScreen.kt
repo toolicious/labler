@@ -32,9 +32,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.toolicious.labler.R
+import io.github.toolicious.labler.model.LabelSpec
+import io.github.toolicious.labler.ble.PrinterState
 import io.github.toolicious.labler.printer.MediaType
-import io.github.toolicious.labler.printer.MonoImage
+import io.github.toolicious.labler.printer.PrinterFamily
+import io.github.toolicious.labler.printer.PrinterProtocols
 import io.github.toolicious.labler.printer.TestPattern
+import io.github.toolicious.labler.printer.MonoImage
+import io.github.toolicious.labler.render.TestPatternRenderer
 import io.github.toolicious.labler.render.TextTestRenderer
 import io.github.toolicious.labler.ui.components.ClearButton
 import io.github.toolicious.labler.ui.components.PrinterStatusChip
@@ -45,8 +50,16 @@ import io.github.toolicious.labler.ui.print.PrintSheet
 @Composable
 fun TestPrintScreen(onOpenSettings: () -> Unit, vm: TestPrintViewModel = viewModel()) {
     val printerState by vm.printerState.collectAsState()
+    // A test print is about the printer in front of the user, so it uses that one's geometry
+    // rather than a label's. With nothing connected there is nothing better than the default.
+    val family = (printerState as? PrinterState.Ready)?.family ?: PrinterFamily.DEFAULT
+    val protocol = PrinterProtocols.of(family)
     var text by remember { mutableStateOf("Ää Üü ß 0123 iIlL1") }
-    var media by remember { mutableStateOf(MediaType.DIE_CUT) }
+    var media by remember(family) {
+        mutableStateOf(
+            MediaType.DIE_CUT.takeIf { it in protocol.supportedMedia } ?: MediaType.CONTINUOUS
+        )
+    }
     var sheetImage by remember { mutableStateOf<MonoImage?>(null) }
     val withBlePermissions = rememberBlePermissionRunner()
 
@@ -69,24 +82,36 @@ fun TestPrintScreen(onOpenSettings: () -> Unit, vm: TestPrintViewModel = viewMod
                 .padding(16.dp)
                 .fillMaxSize()
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.print_paper), style = MaterialTheme.typography.bodyMedium)
-                FilterChip(
-                    selected = media == MediaType.DIE_CUT,
-                    onClick = { media = MediaType.DIE_CUT },
-                    label = { Text(stringResource(R.string.media_die_cut)) }
-                )
-                FilterChip(
-                    selected = media == MediaType.CONTINUOUS,
-                    onClick = { media = MediaType.CONTINUOUS },
-                    label = { Text(stringResource(R.string.media_continuous)) }
-                )
+            // A printer that knows only one paper type is not asked which one to use.
+            if (protocol.supportedMedia.size > 1) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(stringResource(R.string.print_paper), style = MaterialTheme.typography.bodyMedium)
+                    FilterChip(
+                        selected = media == MediaType.DIE_CUT,
+                        onClick = { media = MediaType.DIE_CUT },
+                        label = { Text(stringResource(R.string.media_die_cut)) }
+                    )
+                    FilterChip(
+                        selected = media == MediaType.CONTINUOUS,
+                        onClick = { media = MediaType.CONTINUOUS },
+                        label = { Text(stringResource(R.string.media_continuous)) }
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
             }
-            Spacer(Modifier.height(16.dp))
 
-            Text(stringResource(R.string.testprint_geometry), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(
+                    R.string.testprint_geometry,
+                    protocol.geometry.columnsToMm(TestPattern.defaultLengthDots(protocol.geometry)),
+                ),
+                style = MaterialTheme.typography.titleSmall,
+            )
             Spacer(Modifier.height(8.dp))
-            Button(onClick = { withBlePermissions { sheetImage = TestPattern.create(320) } }) {
+            Button(onClick = { withBlePermissions { sheetImage = TestPatternRenderer.render(protocol) } }) {
                 Text(stringResource(R.string.testprint_show))
             }
 
@@ -101,7 +126,11 @@ fun TestPrintScreen(onOpenSettings: () -> Unit, vm: TestPrintViewModel = viewMod
                 singleLine = true
             )
             Spacer(Modifier.height(8.dp))
-            Button(onClick = { withBlePermissions { sheetImage = TextTestRenderer.render(text) } }) {
+            Button(onClick = {
+                withBlePermissions {
+                    sheetImage = TextTestRenderer.render(text, LabelSpec(family = family))
+                }
+            }) {
                 Text(stringResource(R.string.testprint_show))
             }
         }
@@ -110,6 +139,7 @@ fun TestPrintScreen(onOpenSettings: () -> Unit, vm: TestPrintViewModel = viewMod
     sheetImage?.let { image ->
         PrintSheet(
             image = image,
+            family = family,
             initialMedia = media,
             onDismiss = { sheetImage = null }
         )

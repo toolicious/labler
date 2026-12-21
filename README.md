@@ -36,8 +36,8 @@ Pick one source and stay with it: the F-Droid build is signed with F-Droid's key
 
 ## Features
 
-- **Design on your phone:** multi-line text (size, bold / italic / underline, alignment, several bundled fonts), symbols and emoji, frames (rectangle, rounded, horizontal or vertical lines), imported images, and **QR codes and barcodes** (Code 128, EAN-13, UPC-A, Code 39, ITF, each with an optional caption) with typed QR content for links, Wi-Fi, email, phone, and contacts.
-- **Direct-manipulation editor:** pinch to zoom and pan, tap to select, drag to move, resize from the corner, and rotate, with snapping to the center, the edges, and other elements. Symbols, emoji, and imported images are rendered for the 1-bit thermal head either as a clean **outline** or with dithering. The outline comes in two styles, **Graphic** (region tracing, best for logos and emoji) and **Photo** (Canny edge detection, best for photos), with an optional **Smooth** pass and an **Invert** toggle; the dithering alternatives are a hard threshold or Floyd-Steinberg / Atkinson, with adjustable sensitivity, line thickness, and contrast.
+- **Design on your phone:** multi-line text (size, bold / italic / underline, alignment, several bundled fonts plus your own TTF and OTF files), symbols, emoji and over 2000 searchable icons, frames (rectangle, rounded, horizontal or vertical lines), imported images, and **QR codes and barcodes** (Code 128, EAN-13, UPC-A, Code 39, ITF, each with an optional caption) with typed QR content for links, Wi-Fi, email, phone, and contacts.
+- **Direct-manipulation editor:** pinch to zoom and pan, tap to select, drag to move, resize from the corner, and rotate, with snapping to the center, the edges, and other elements. Whatever an element lines up with is highlighted while you drag, so you can see which object it aligned to and which of its edges was matched. Double tap and keep the second tap held to drag an element freely, without snapping, when you need pixel-exact placement. Symbols, emoji, and imported images are rendered for the 1-bit thermal head either as a clean **outline** or with dithering. The outline comes in two styles, **Graphic** (region tracing, best for logos and emoji) and **Photo** (Canny edge detection, best for photos), with an optional **Smooth** pass and an **Invert** toggle; the dithering alternatives are a hard threshold or Floyd-Steinberg / Atkinson, with adjustable sensitivity, line thickness, and contrast.
 - **Templates:** save, rename, duplicate, and delete; mark favorites; search; export or import a single label as a JSON file, or back up and restore the whole library at once (with a choice to replace or add on import).
 - **Placeholders:** drop in the date, the time, a running number, or a free-text value you are asked for at print time. The running number counts up per copy for serial labels.
 - **Exact preview and printing:** a 1-bit preview shows precisely what will be printed. Pick the number of copies and die-cut or continuous media, and watch the progress.
@@ -47,7 +47,12 @@ Pick one source and stay with it: the F-Droid build is signed with F-Droid's key
 
 ## Supported printers
 
-Marklife-family thermal label printers that share the same protocol: **P15, P12, L13**. Only the P15 is verified on-device so far; the others use the same protocol and 12 mm (96-dot) print head.
+Two families, each with its own protocol:
+
+- **Marklife P15, P12, L13** thermal label printers, 12 mm tape and a 96-dot print head. Only the P15 is verified on-device so far; the other two use the same protocol.
+- **Dymo LetraTag 200B**, 12 mm tape and a 30-dot print head. Implemented from the published protocol description and not yet verified on-device, so treat it as untested.
+
+A label remembers which printer it was designed for, because the two print heads are different sizes. Existing labels stay Marklife labels and are unaffected.
 
 Requires Android 8.0 (API 26) or newer and a device with Bluetooth Low Energy.
 
@@ -105,6 +110,12 @@ The label fonts that ship with the app are unmodified originals from [Google Fon
 
 The full copyright notices and license texts ship inside the app in [`app/src/main/assets/licenses/fonts.txt`](app/src/main/assets/licenses/fonts.txt).
 
+### Bundled icons
+
+The icon tab of the symbol picker draws on the unmodified [Material Icons](https://github.com/google/material-design-icons) font by Google, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Its search runs on the icon names and keywords from Google's own [icon metadata](https://fonts.google.com/metadata/icons), which are English. Notice and license text ship inside the app in [`app/src/main/assets/licenses/icons.txt`](app/src/main/assets/licenses/icons.txt).
+
+Beyond those, you can add your own TTF and OTF files under Settings, Fonts. They are copied into the app's private storage and stay on the device, so backups and exported templates carry only the font name. A template whose font is not installed renders in a default font and picks its own font back up as soon as you add it again.
+
 ## Thanks
 
-With thanks to the open-source Chrome web app [BleWebler](https://github.com/josb25/BleWebler), which made the P15 protocol accessible.
+With thanks to the open-source Chrome web app [BleWebler](https://github.com/josb25/BleWebler), which made the P15 protocol accessible, and to [dymo-bluetooth](https://github.com/ysfchn/dymo-bluetooth) for documenting the LetraTag 200B protocol.

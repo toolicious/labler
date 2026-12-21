@@ -38,6 +38,7 @@
     <string name="menu_duplicate">Дублювати</string>
     <string name="menu_export">Експорт</string>
     <string name="menu_delete">Видалити</string>
+    <string name="menu_delete_prefix">Видалити:</string>
     <string name="toast_export_failed">Помилка експорту: %1$s</string>
     <string name="toast_export_ok">Експортовано.</string>
     <string name="toast_import_failed">Помилка імпорту: %1$s</string>
@@ -54,6 +55,18 @@
     <string name="field_length_mm">Довжина (мм)</string>
     <string name="media_die_cut">Висічена етикетка</string>
     <string name="media_continuous">Безперервна</string>
+    <string name="field_media">Папір</string>
+    <string name="field_tape_width">Ширина стрічки (висота)</string>
+    <string name="field_length">Довжина</string>
+    <string name="length_variable">Змінна</string>
+    <string name="length_fixed">Фіксована</string>
+    <string name="length_manual">Ручна</string>
+    <string name="length_hint_variable">Зростає автоматично разом із вмістом, але ніколи не коротша за це значення.</string>
+    <string name="length_hint_manual">Перетягуйте краї в редакторі, подвійний дотик підганяє їх під вміст.</string>
+    <string name="length_hint_fixed">Завжди рівно ця довжина, незалежно від вмісту.</string>
+    <string name="edge_start">Початок</string>
+    <string name="edge_end">Кінець</string>
+    <string name="field_min_length_mm">Мінімальна довжина (мм)</string>
 
     <!-- Editor -->
     <string name="group_add">Додати</string>
@@ -62,7 +75,8 @@
     <string name="add_symbol">Символ</string>
     <string name="add_frame">Рамка</string>
     <string name="element_frame">Рамка</string>
-    <string name="editor_hint">Торкніться елемента на етикетці або додайте новий зверху. Вибрані елементи можна перетягувати; маркер унизу праворуч змінює розмір.</string>
+    <string name="editor_hint">Додавайте елементи на етикетку, вибирайте їх прямо на ній або зі списку, переміщуйте та змінюйте розмір маркером у куті.</string>
+    <string name="editor_hint_free_move">Двічі торкніться й утримуйте другий дотик, щоб переміщувати вільно, без прив\'язки.</string>
     <string name="group_format">Формат</string>
     <string name="group_align">Вирівнювання</string>
     <string name="group_variables">Змінні</string>
@@ -101,6 +115,7 @@
     <string name="var_time">time</string>
     <string name="var_number">#</string>
     <string name="var_var">var</string>
+    <string name="var_format_hint">Утримуйте для інших форматів</string>
     <string name="symbol_current">Поточний символ</string>
     <string name="action_choose_symbol">Вибрати символ …</string>
     <string name="symbol_field">Емодзі або символ</string>
@@ -116,6 +131,10 @@
     <string name="cat_misc">Різне</string>
     <string name="tab_symbols">Символи</string>
     <string name="tab_emojis">Емодзі</string>
+    <string name="tab_icons">Іконки</string>
+    <string name="icon_search_hint">Пошук іконок</string>
+    <string name="icon_recent_removed">Вилучено з нещодавніх: %1$s</string>
+    <string name="icon_search_english">Назви та ключові слова іконок англійською.</string>
     <string name="cat_smileys">Смайлики</string>
     <string name="cat_animals">Тварини й природа</string>
     <string name="cat_food">Їжа</string>
@@ -126,6 +145,7 @@
     <!-- Print dialog -->
     <string name="print_title">Друк: %1$s</string>
     <string name="print_preview">Попередній перегляд (%1$d мм, 1 біт як надруковано):</string>
+    <string name="print_preview_auto">Попередній перегляд (%1$d мм змінна, 1 біт як надруковано):</string>
     <string name="print_paper">Папір:</string>
     <string name="print_copies">Копії:</string>
     <string name="print_counter_start">№ починається з %1$d</string>
@@ -145,11 +165,35 @@
     <string name="info_firmware">Прошивка: %1$s</string>
     <string name="info_serial">Серійний номер: %1$s</string>
     <string name="info_hardware">Обладнання: %1$s</string>
+    <!-- Fonts -->
+    <string name="settings_fonts">Шрифти</string>
+    <string name="fonts_manage">Керування власними шрифтами</string>
+    <string name="fonts_title">Керування шрифтами</string>
+    <string name="fonts_add">Додати шрифт</string>
+    <string name="fonts_empty">Власних шрифтів ще немає. Натисніть «+» угорі, щоб додати файли TTF або OTF з пристрою.</string>
+    <string name="fonts_source">Файл: %1$s</string>
+    <string name="fonts_rename">Перейменувати</string>
+    <string name="fonts_rename_title">Показувана назва</string>
+    <string name="fonts_rename_hint">Залиште порожнім, щоб знову використати назву з файла шрифту.</string>
+    <string name="fonts_replace">Замінити файл</string>
+    <string name="fonts_delete">Вилучити</string>
+    <string name="fonts_delete_title">Вилучити «%1$s»?</string>
+    <string name="fonts_delete_message">Шаблони зберігають посилання й знову покажуть шрифт, щойно його буде додано назад.</string>
+    <string name="fonts_missing_hint">Шрифту «%1$s» немає, показано типовий шрифт.</string>
+    <string name="toast_font_added">%1$s додано</string>
+    <string name="toast_fonts_added">Додано шрифтів: %1$d</string>
+    <string name="toast_fonts_added_partial">Додано %1$d з %2$d шрифтів</string>
+    <string name="err_font_invalid">Недійсний файл шрифту</string>
+    <string name="err_font_too_large">Файл шрифту завеликий (макс. 32 МБ)</string>
+    <string name="err_font_duplicate">«%1$s» вже додано</string>
+
     <string name="settings_diagnostics">Діагностика</string>
     <string name="settings_testtools">Інструменти тестового друку (геометричний шаблон)</string>
     <string name="settings_experimental">Експериментально</string>
     <string name="settings_experimental_hint">Експериментальні команди принтера, не перевірені на P15. Лише за підключеного принтера; якщо сумніваєтеся, просто проігноруйте.</string>
-    <string name="exp_learn_gap">Калібрувати проміжок етикеток</string>
+    <string name="exp_density_value">Щільність друку: %1$s</string>
+    <string name="exp_density_off">вимкнено</string>
+    <string name="exp_density_hint">Перевіряє, чи приймає P15 команду щільності 0x1F. 0 = вимкнено (звичайний друк без змін), від 1 до 15 = темніше. Діє з наступного друку.</string>
     <string name="settings_about">Про застосунок</string>
     <string name="about_text">LaBLEr %1$s\n\nНезалежний застосунок FOSS для етикеткового принтера P15 через Bluetooth LE. Протокол отримано методом зворотної розробки з BleWebler, веб-версії для браузерів Chrome, що працює без встановлення. Жодного коду не запозичено.</string>
     <string name="scan_title">Пошук принтера</string>
@@ -166,7 +210,7 @@
 
     <!-- Test print -->
     <string name="testprint_title">Тестовий друк</string>
-    <string name="testprint_geometry">Тестовий геометричний шаблон (40 мм)</string>
+    <string name="testprint_geometry">Тестовий геометричний шаблон (%1$d мм)</string>
     <string name="testprint_text_label">Зразок тексту</string>
     <string name="testprint_show">Показати перегляд</string>
 
@@ -220,7 +264,7 @@
     <string name="print_need_printer">Для друку потрібно підключити принтер.</string>
     <string name="perm_bluetooth_missing">Немає дозволу на Bluetooth. Без нього неможливо підключити принтер.</string>
     <string name="print_printer_settings">Налаштування принтера</string>
-    <string name="prop_barcode_caption">Показати текст</string>
+    <string name="prop_barcode_caption">Підпис</string>
     <string name="prop_barcode_data">Вміст</string>
     <string name="prop_barcode_type">Тип</string>
     <string name="prop_image_threshold">Поріг</string>
@@ -246,4 +290,73 @@
     <string name="qr_url">URL</string>
     <string name="qr_wifi_pw_error_wep">5 або 13 символів</string>
     <string name="qr_wifi_pw_error_wpa">від 8 до 63 символів</string>
+    <string name="cd_view_options">Вигляд</string>
+    <string name="cd_sort_options">Сортування</string>
+    <string name="cd_filter_options">Фільтр</string>
+    <string name="cd_sort_reset">Скинути сортування</string>
+    <string name="cd_filter_reset">Скинути фільтр</string>
+    <string name="menu_view_tiles">Плитки</string>
+    <string name="menu_view_list">Список</string>
+    <string name="sort_name">Назва</string>
+    <string name="sort_updated">Змінено</string>
+    <string name="sort_prints">Відбитки</string>
+    <string name="menu_history">Історія друку</string>
+    <string name="filter_title">Фільтр</string>
+    <string name="filter_media">Папір</string>
+    <string name="filter_width">Ширина стрічки</string>
+    <string name="filter_length">Довжина</string>
+    <string name="filter_printer">Принтер</string>
+    <string name="filter_other">Ще</string>
+    <string name="filter_favorites_only">Лише вибрані</string>
+    <string name="filter_has_code">З кодом</string>
+    <string name="filter_reset">Скинути</string>
+    <string name="filter_matches">Етикеток: %1$d</string>
+    <string name="filter_width_mm">%1$d мм</string>
+    <string name="filter_option_count">%1$s (%2$d)</string>
+    <string name="length_upto">до %1$d мм</string>
+    <string name="length_range">%1$d-%2$d мм</string>
+    <string name="length_over">понад %1$d мм</string>
+    <string name="family_phomemo">Marklife</string>
+    <string name="family_dymo">Dymo</string>
+    <string name="field_margin_mm">Відступ (мм)</string>
+    <string name="cd_more">На один більше</string>
+    <string name="cd_less">На один менше</string>
+    <string name="settings_calibration">Калібрування</string>
+    <string name="settings_calibration_hint">Значення, які неможливо визначити без принтера. Зміна діє з наступного друку. Залиште поле порожнім, щоб використати значення з програми.</string>
+    <string name="calib_reset">Повернути типові значення</string>
+    <string name="calib_reset_length">Скинути</string>
+    <string name="calib_reset_confirm_title">Скинути калібрування?</string>
+    <string name="calib_reset_confirm_text">Довжина друку знову визначатиметься типовим значенням.</string>
+    <string name="calib_default">Типове: %1$s</string>
+    <string name="calib_dots_per_mm">Точок на мм</string>
+    <string name="calib_length_title">Калібрування довжини друку</string>
+    <string name="calib_length_action">Калібрувати</string>
+    <string name="calib_length_body">Виміряйте відстань між двома позначками біля нижнього краю, від центру до центру. Має вийти приблизно %1$s мм, але введіть точно виміряну довжину (наприклад, %2$s мм), щоб друк був точнішим.</string>
+    <string name="calib_length_field">Виміряна довжина</string>
+    <string name="calib_length_implausible">Це далеко від очікуваних %1$s мм. Можливо, ви виміряли міліметрові позначки біля верхнього краю замість двох позначок унизу?</string>
+    <string name="calib_length_current">%1$s замість %2$s точок на мм</string>
+    <string name="calib_length_dpi">(%1$s замість %2$s dpi)</string>
+    <string name="calib_length_measured">Останнє вимірювання: %1$s мм</string>
+    <string name="calib_length_none">Не відкалібровано, діє типове значення</string>
+    <string name="calib_head_dots">Друкованих точок по ширині головки</string>
+    <string name="calib_row_bit_offset">Зсув рядка всередині стовпця</string>
+    <string name="calib_reverse_column_bytes">Змінити порядок байтів у стовпці</string>
+    <string name="calib_await_print_result">Чекати на результат від принтера</string>
+    <string name="about_thanks_title">Дякую</string>
+    <string name="about_thanks_dymo">%1$s за протокол LetraTag 200B</string>
+    <string name="err_printer_mismatch">Цю етикетку створено для іншого принтера</string>
+    <string name="err_media_unsupported">Підключений принтер не підтримує цей тип паперу</string>
+    <string name="err_mtu_too_small">Цей телефон узгодив занадто малий розмір пакета Bluetooth для цього принтера (потрібно %1$d байт)</string>
+    <string name="err_no_cassette">У принтері немає касети зі стрічкою</string>
+    <string name="err_battery_too_low">Замалий заряд для друку</string>
+    <string name="err_print_canceled">Друк скасовано на принтері</string>
+    <string name="code_hint_qr">Квадратний, вміщує найбільше</string>
+    <string name="code_hint_rmqr">Зберігає великі точки на вузькій стрічці</string>
+    <string name="code_hint_datamatrix">Компактний, поширений у промисловості</string>
+    <string name="code_hint_code128">Будь-який текст, звичайний вибір</string>
+    <string name="code_hint_ean13">Торгівля, рівно 13 цифр</string>
+    <string name="code_hint_upca">Торгівля, рівно 12 цифр</string>
+    <string name="code_hint_code39">Великі літери та цифри, широко читається</string>
+    <string name="code_hint_itf">Лише цифри, завжди парами</string>
+    <string name="size_auto">Авто</string>
 </resources>

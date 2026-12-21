@@ -38,6 +38,7 @@
     <string name="menu_duplicate">Дублировать</string>
     <string name="menu_export">Экспорт</string>
     <string name="menu_delete">Удалить</string>
+    <string name="menu_delete_prefix">Удалить:</string>
     <string name="toast_export_failed">Ошибка экспорта: %1$s</string>
     <string name="toast_export_ok">Экспортировано.</string>
     <string name="toast_import_failed">Ошибка импорта: %1$s</string>
@@ -54,6 +55,18 @@
     <string name="field_length_mm">Длина (мм)</string>
     <string name="media_die_cut">Высеченная этикетка</string>
     <string name="media_continuous">Непрерывная</string>
+    <string name="field_media">Бумага</string>
+    <string name="field_tape_width">Ширина ленты (высота)</string>
+    <string name="field_length">Длина</string>
+    <string name="length_variable">Переменная</string>
+    <string name="length_fixed">Фиксированная</string>
+    <string name="length_manual">Ручная</string>
+    <string name="length_hint_variable">Растёт автоматически вместе с содержимым, но никогда не короче этого значения.</string>
+    <string name="length_hint_manual">Перетаскивайте края в редакторе, двойное касание подгоняет их под содержимое.</string>
+    <string name="length_hint_fixed">Всегда ровно эта длина, независимо от содержимого.</string>
+    <string name="edge_start">Начало</string>
+    <string name="edge_end">Конец</string>
+    <string name="field_min_length_mm">Минимальная длина (мм)</string>
 
     <!-- Editor -->
     <string name="group_add">Добавить</string>
@@ -62,7 +75,8 @@
     <string name="add_symbol">Символ</string>
     <string name="add_frame">Рамка</string>
     <string name="element_frame">Рамка</string>
-    <string name="editor_hint">Коснитесь элемента на этикетке или добавьте новый сверху. Выбранные элементы можно перетаскивать; маркер справа внизу меняет размер.</string>
+    <string name="editor_hint">Добавляйте элементы на этикетку, выбирайте их прямо на ней или из списка, перемещайте и меняйте размер маркером в углу.</string>
+    <string name="editor_hint_free_move">Дважды коснитесь и удерживайте второе касание, чтобы перемещать свободно, без привязки.</string>
     <string name="group_format">Формат</string>
     <string name="group_align">Выравнивание</string>
     <string name="group_variables">Переменные</string>
@@ -101,6 +115,7 @@
     <string name="var_time">time</string>
     <string name="var_number">#</string>
     <string name="var_var">var</string>
+    <string name="var_format_hint">Удерживайте для других форматов</string>
     <string name="symbol_current">Текущий символ</string>
     <string name="action_choose_symbol">Выбрать символ …</string>
     <string name="symbol_field">Эмодзи или символ</string>
@@ -116,6 +131,10 @@
     <string name="cat_misc">Разное</string>
     <string name="tab_symbols">Символы</string>
     <string name="tab_emojis">Эмодзи</string>
+    <string name="tab_icons">Иконки</string>
+    <string name="icon_search_hint">Поиск иконок</string>
+    <string name="icon_recent_removed">Удалено из недавних: %1$s</string>
+    <string name="icon_search_english">Названия и ключевые слова иконок на английском.</string>
     <string name="cat_smileys">Смайлики</string>
     <string name="cat_animals">Животные и природа</string>
     <string name="cat_food">Еда</string>
@@ -126,6 +145,7 @@
     <!-- Print dialog -->
     <string name="print_title">Печать: %1$s</string>
     <string name="print_preview">Предпросмотр (%1$d мм, 1 бит как при печати):</string>
+    <string name="print_preview_auto">Предпросмотр (%1$d мм переменная, 1 бит как при печати):</string>
     <string name="print_paper">Бумага:</string>
     <string name="print_copies">Копии:</string>
     <string name="print_counter_start">№ начинается с %1$d</string>
@@ -145,11 +165,35 @@
     <string name="info_firmware">Прошивка: %1$s</string>
     <string name="info_serial">Серийный номер: %1$s</string>
     <string name="info_hardware">Оборудование: %1$s</string>
+    <!-- Fonts -->
+    <string name="settings_fonts">Шрифты</string>
+    <string name="fonts_manage">Управление своими шрифтами</string>
+    <string name="fonts_title">Управление шрифтами</string>
+    <string name="fonts_add">Добавить шрифт</string>
+    <string name="fonts_empty">Своих шрифтов пока нет. Нажмите «+» вверху, чтобы добавить файлы TTF или OTF с устройства.</string>
+    <string name="fonts_source">Файл: %1$s</string>
+    <string name="fonts_rename">Переименовать</string>
+    <string name="fonts_rename_title">Отображаемое имя</string>
+    <string name="fonts_rename_hint">Оставьте пустым, чтобы снова использовать имя из файла шрифта.</string>
+    <string name="fonts_replace">Заменить файл</string>
+    <string name="fonts_delete">Удалить</string>
+    <string name="fonts_delete_title">Удалить «%1$s»?</string>
+    <string name="fonts_delete_message">Шаблоны сохраняют ссылку и снова покажут шрифт, как только он будет добавлен обратно.</string>
+    <string name="fonts_missing_hint">Шрифт «%1$s» отсутствует, показан шрифт по умолчанию.</string>
+    <string name="toast_font_added">%1$s добавлен</string>
+    <string name="toast_fonts_added">Добавлено шрифтов: %1$d</string>
+    <string name="toast_fonts_added_partial">Добавлено %1$d из %2$d шрифтов</string>
+    <string name="err_font_invalid">Недопустимый файл шрифта</string>
+    <string name="err_font_too_large">Файл шрифта слишком большой (макс. 32 МБ)</string>
+    <string name="err_font_duplicate">«%1$s» уже добавлен</string>
+
     <string name="settings_diagnostics">Диагностика</string>
     <string name="settings_testtools">Инструменты тестовой печати (геометрический шаблон)</string>
     <string name="settings_experimental">Экспериментально</string>
     <string name="settings_experimental_hint">Экспериментальные команды принтера, не проверены на P15. Только при подключённом принтере; если сомневаетесь, просто проигнорируйте.</string>
-    <string name="exp_learn_gap">Калибровать зазор этикеток</string>
+    <string name="exp_density_value">Плотность печати: %1$s</string>
+    <string name="exp_density_off">выкл.</string>
+    <string name="exp_density_hint">Проверяет, принимает ли P15 команду плотности 0x1F. 0 = выключено (обычная печать без изменений), от 1 до 15 = темнее. Действует со следующей печати.</string>
     <string name="settings_about">О приложении</string>
     <string name="about_text">LaBLEr %1$s\n\nНезависимое FOSS-приложение для этикеточного принтера P15 через Bluetooth LE. Протокол получен методом обратной разработки из BleWebler, веб-версии для браузеров Chrome, работающей без установки. Никакой код не заимствован.</string>
     <string name="scan_title">Поиск принтера</string>
@@ -166,7 +210,7 @@
 
     <!-- Test print -->
     <string name="testprint_title">Тестовая печать</string>
-    <string name="testprint_geometry">Тестовый геометрический шаблон (40 мм)</string>
+    <string name="testprint_geometry">Тестовый геометрический шаблон (%1$d мм)</string>
     <string name="testprint_text_label">Образец текста</string>
     <string name="testprint_show">Показать предпросмотр</string>
 
@@ -220,7 +264,7 @@
     <string name="print_need_printer">Для печати необходимо подключить принтер.</string>
     <string name="perm_bluetooth_missing">Нет разрешения на Bluetooth. Без него принтер не подключить.</string>
     <string name="print_printer_settings">Настройки принтера</string>
-    <string name="prop_barcode_caption">Показать текст</string>
+    <string name="prop_barcode_caption">Подпись</string>
     <string name="prop_barcode_data">Содержимое</string>
     <string name="prop_barcode_type">Тип</string>
     <string name="prop_image_threshold">Порог</string>
@@ -246,4 +290,73 @@
     <string name="qr_url">URL</string>
     <string name="qr_wifi_pw_error_wep">5 или 13 символов</string>
     <string name="qr_wifi_pw_error_wpa">от 8 до 63 символов</string>
+    <string name="cd_view_options">Вид</string>
+    <string name="cd_sort_options">Сортировка</string>
+    <string name="cd_filter_options">Фильтр</string>
+    <string name="cd_sort_reset">Сбросить сортировку</string>
+    <string name="cd_filter_reset">Сбросить фильтр</string>
+    <string name="menu_view_tiles">Плитки</string>
+    <string name="menu_view_list">Список</string>
+    <string name="sort_name">Имя</string>
+    <string name="sort_updated">Изменено</string>
+    <string name="sort_prints">Отпечатки</string>
+    <string name="menu_history">История печати</string>
+    <string name="filter_title">Фильтр</string>
+    <string name="filter_media">Бумага</string>
+    <string name="filter_width">Ширина ленты</string>
+    <string name="filter_length">Длина</string>
+    <string name="filter_printer">Принтер</string>
+    <string name="filter_other">Ещё</string>
+    <string name="filter_favorites_only">Только избранные</string>
+    <string name="filter_has_code">С кодом</string>
+    <string name="filter_reset">Сбросить</string>
+    <string name="filter_matches">Этикеток: %1$d</string>
+    <string name="filter_width_mm">%1$d мм</string>
+    <string name="filter_option_count">%1$s (%2$d)</string>
+    <string name="length_upto">до %1$d мм</string>
+    <string name="length_range">%1$d-%2$d мм</string>
+    <string name="length_over">более %1$d мм</string>
+    <string name="family_phomemo">Marklife</string>
+    <string name="family_dymo">Dymo</string>
+    <string name="field_margin_mm">Отступ (мм)</string>
+    <string name="cd_more">На один больше</string>
+    <string name="cd_less">На один меньше</string>
+    <string name="settings_calibration">Калибровка</string>
+    <string name="settings_calibration_hint">Значения, которые невозможно определить без принтера. Изменение действует со следующей печати. Оставьте поле пустым, чтобы использовать значение из приложения.</string>
+    <string name="calib_reset">Вернуть значения по умолчанию</string>
+    <string name="calib_reset_length">Сбросить</string>
+    <string name="calib_reset_confirm_title">Сбросить калибровку?</string>
+    <string name="calib_reset_confirm_text">Длина печати снова будет определяться значением по умолчанию.</string>
+    <string name="calib_default">По умолчанию: %1$s</string>
+    <string name="calib_dots_per_mm">Точек на мм</string>
+    <string name="calib_length_title">Калибровка длины печати</string>
+    <string name="calib_length_action">Калибровать</string>
+    <string name="calib_length_body">Измерьте расстояние между двумя метками у нижнего края, от центра к центру. Должно получиться примерно %1$s мм, но введите точно измеренную длину (например, %2$s мм), чтобы печать была точнее.</string>
+    <string name="calib_length_field">Измеренная длина</string>
+    <string name="calib_length_implausible">Это далеко от ожидаемых %1$s мм. Возможно, вы измерили миллиметровые штрихи у верхнего края вместо двух меток внизу?</string>
+    <string name="calib_length_current">%1$s вместо %2$s точек на мм</string>
+    <string name="calib_length_dpi">(%1$s вместо %2$s dpi)</string>
+    <string name="calib_length_measured">Последнее измерение: %1$s мм</string>
+    <string name="calib_length_none">Не откалибровано, используется значение по умолчанию</string>
+    <string name="calib_head_dots">Печатаемых точек по ширине головки</string>
+    <string name="calib_row_bit_offset">Смещение строки внутри столбца</string>
+    <string name="calib_reverse_column_bytes">Изменить порядок байтов в столбце</string>
+    <string name="calib_await_print_result">Ждать результат от принтера</string>
+    <string name="about_thanks_title">Спасибо</string>
+    <string name="about_thanks_dymo">%1$s за протокол LetraTag 200B</string>
+    <string name="err_printer_mismatch">Эта этикетка создана для другого принтера</string>
+    <string name="err_media_unsupported">Подключённый принтер не поддерживает этот тип бумаги</string>
+    <string name="err_mtu_too_small">Этот телефон согласовал слишком маленький размер пакета Bluetooth для этого принтера (нужно %1$d байт)</string>
+    <string name="err_no_cassette">В принтере нет кассеты с лентой</string>
+    <string name="err_battery_too_low">Слишком низкий заряд для печати</string>
+    <string name="err_print_canceled">Печать отменена на принтере</string>
+    <string name="code_hint_qr">Квадратный, вмещает больше всех</string>
+    <string name="code_hint_rmqr">Сохраняет крупные точки на узкой ленте</string>
+    <string name="code_hint_datamatrix">Компактный, распространён в промышленности</string>
+    <string name="code_hint_code128">Любой текст, обычный выбор</string>
+    <string name="code_hint_ean13">Торговля, ровно 13 цифр</string>
+    <string name="code_hint_upca">Торговля, ровно 12 цифр</string>
+    <string name="code_hint_code39">Заглавные буквы и цифры, широко читается</string>
+    <string name="code_hint_itf">Только цифры, всегда парами</string>
+    <string name="size_auto">Авто</string>
 </resources>

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -57,27 +57,36 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** List bullet with a non-breaking space after it, so it never ends up alone on a line. */
+private const val BULLET = "\u2022\u00A0"
+
 /**
  * Info/About dialog. Laid out after the model of "Collaged" (centered, wide
  * dialog: icon+name, version, description, clickable source-code line, thanks line),
  * accent via colorScheme.primary (teal, as in "Compressed"). At the bottom in one row,
  * the language switcher on the left and close on the right. The app deliberately says
- * nothing about the origin of the commands; BleWebler appears only as a thanks link.
+ * nothing about the origin of the commands; the projects that made the protocols accessible
+ * appear only as thanks links.
  */
 @Composable
 fun InfoDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    // Full version including "-devNN" for dev builds (a release stays "1.1.0"); a dev build also
+    // shows the exact versionCode so it is unambiguous which build is installed.
+    @Suppress("DEPRECATION")
     val version = remember {
         runCatching {
-            @Suppress("DEPRECATION")
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull()?.substringBefore("-") ?: "?"
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            val name = info.versionName ?: "?"
+            if (name.contains("-dev")) "$name (${info.versionCode})" else name
+        }.getOrNull() ?: "?"
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
     val repoUrl = stringResource(R.string.about_repo)
     val bleweblerUrl = stringResource(R.string.about_link)
+    val dymoUrl = stringResource(R.string.about_link_dymo)
 
     val scope = rememberCoroutineScope()
     val backup = remember(context) { (context.applicationContext as App).container.backup }
@@ -192,11 +201,23 @@ fun InfoDialog(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    stringResource(R.string.about_version, version),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = muted
-                )
+                // Version and license belong to the app itself, so they sit together right
+                // under its name rather than at the far end of the dialog.
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.about_version, version),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = muted
+                    )
+                    Text(
+                        stringResource(R.string.about_license),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = muted
+                    )
+                }
                 Text(
                     stringResource(R.string.about_description),
                     style = MaterialTheme.typography.bodyMedium,
@@ -231,43 +252,53 @@ fun InfoDialog(onDismiss: () -> Unit) {
                             repoUrl,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
 
-                // Thanks to BleWebler, name as inline link, plus license. No origin information.
+                // One line per project that made a protocol accessible, its name as an inline
+                // link. Kept short enough to stay on one line, because a wrapped bullet reads
+                // like two entries. No origin information.
                 val linkStyles = TextLinkStyles(
                     style = SpanStyle(
                         color = MaterialTheme.colorScheme.primary,
                         textDecoration = TextDecoration.Underline
                     )
                 )
-                // Whole sentence as one string with placeholder %1$s; the link covers only "BleWebler".
-                val thanksParts = stringResource(R.string.about_thanks).split("%1\$s", limit = 2)
-                val credit = buildAnnotatedString {
-                    append(thanksParts[0])
-                    withLink(LinkAnnotation.Url(url = bleweblerUrl, styles = linkStyles)) {
-                        append("BleWebler")
-                    }
-                    if (thanksParts.size > 1) append(thanksParts[1])
+                // Whole line as one string with placeholder %1$s; the link covers only the name.
+                fun credit(template: String, name: String, url: String) = buildAnnotatedString {
+                    val parts = template.split("%1\$s", limit = 2)
+                    append(BULLET)
+                    append(parts[0])
+                    withLink(LinkAnnotation.Url(url = url, styles = linkStyles)) { append(name) }
+                    if (parts.size > 1) append(parts[1])
                 }
+                val credits = listOf(
+                    credit(stringResource(R.string.about_thanks), "BleWebler", bleweblerUrl),
+                    credit(stringResource(R.string.about_thanks_dymo), "dymo-bluetooth", dymoUrl),
+                )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        credit,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = muted,
-                        textAlign = TextAlign.Center
+                        stringResource(R.string.about_thanks_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = muted
                     )
-                    Text(
-                        stringResource(R.string.about_license),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = muted,
-                        textAlign = TextAlign.Center
-                    )
+                    // The bullets line up with each other rather than with the dialog, so the
+                    // list is centered as a block while its lines are not.
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        credits.forEach { line ->
+                            Text(
+                                line,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = muted
+                            )
+                        }
+                    }
                 }
             }
         },

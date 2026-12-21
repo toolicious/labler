@@ -38,6 +38,7 @@
     <string name="menu_duplicate">Çoğalt</string>
     <string name="menu_export">Dışa aktar</string>
     <string name="menu_delete">Sil</string>
+    <string name="menu_delete_prefix">Sil:</string>
     <string name="toast_export_failed">Dışa aktarma başarısız: %1$s</string>
     <string name="toast_export_ok">Dışa aktarıldı.</string>
     <string name="toast_import_failed">İçe aktarma başarısız: %1$s</string>
@@ -54,6 +55,18 @@
     <string name="field_length_mm">Uzunluk (mm)</string>
     <string name="media_die_cut">Kalıp kesim etiket</string>
     <string name="media_continuous">Sürekli</string>
+    <string name="field_media">Kağıt</string>
+    <string name="field_tape_width">Şerit genişliği (yükseklik)</string>
+    <string name="field_length">Uzunluk</string>
+    <string name="length_variable">Değişken</string>
+    <string name="length_fixed">Sabit</string>
+    <string name="length_manual">Manuel</string>
+    <string name="length_hint_variable">İçerikle birlikte otomatik olarak uzar, ama hiçbir zaman bu değerden kısa olmaz.</string>
+    <string name="length_hint_manual">Kenarları düzenleyicide sürükle, iki kez dokunmak onları içeriğe göre ayarlar.</string>
+    <string name="length_hint_fixed">İçerikten bağımsız olarak her zaman tam olarak bu uzunlukta olur.</string>
+    <string name="edge_start">Başlangıç</string>
+    <string name="edge_end">Bitiş</string>
+    <string name="field_min_length_mm">En küçük uzunluk (mm)</string>
 
     <!-- Editor -->
     <string name="group_add">Ekle</string>
@@ -62,7 +75,8 @@
     <string name="add_symbol">Simge</string>
     <string name="add_frame">Çerçeve</string>
     <string name="element_frame">Çerçeve</string>
-    <string name="editor_hint">Etiketteki bir öğeye dokun veya yukarıdan yeni bir öğe ekle. Seçili öğeler sürüklenebilir; sağ alttaki tutamaç boyutlandırır.</string>
+    <string name="editor_hint">Etikete öğe ekle, doğrudan veya listeden seç, taşı ve köşedeki tutamaçla boyutlandır.</string>
+    <string name="editor_hint_free_move">İki kez dokunup ikinci dokunuşu basılı tutarak sürüklersen öğe yapışma olmadan serbestçe hareket eder.</string>
     <string name="group_format">Biçim</string>
     <string name="group_align">Hizalama</string>
     <string name="group_variables">Değişkenler</string>
@@ -101,6 +115,7 @@
     <string name="var_time">time</string>
     <string name="var_number">#</string>
     <string name="var_var">var</string>
+    <string name="var_format_hint">Diğer biçimler için basılı tutun</string>
     <string name="symbol_current">Geçerli simge</string>
     <string name="action_choose_symbol">Simge seç …</string>
     <string name="symbol_field">Emoji veya karakter</string>
@@ -116,6 +131,10 @@
     <string name="cat_misc">Çeşitli</string>
     <string name="tab_symbols">Simgeler</string>
     <string name="tab_emojis">Emojiler</string>
+    <string name="tab_icons">İkonlar</string>
+    <string name="icon_search_hint">İkon ara</string>
+    <string name="icon_recent_removed">Son kullanılanlardan kaldırıldı: %1$s</string>
+    <string name="icon_search_english">İkon adları ve anahtar kelimeler İngilizcedir.</string>
     <string name="cat_smileys">İfadeler</string>
     <string name="cat_animals">Hayvanlar ve doğa</string>
     <string name="cat_food">Yiyecek</string>
@@ -126,6 +145,7 @@
     <!-- Print dialog -->
     <string name="print_title">Yazdır: %1$s</string>
     <string name="print_preview">Önizleme (%1$d mm, yazdırıldığı gibi 1 bit):</string>
+    <string name="print_preview_auto">Önizleme (%1$d mm değişken, yazdırıldığı gibi 1 bit):</string>
     <string name="print_paper">Kâğıt:</string>
     <string name="print_copies">Kopya:</string>
     <string name="print_counter_start">No. %1$d ile başlıyor</string>
@@ -145,11 +165,35 @@
     <string name="info_firmware">Ürün yazılımı: %1$s</string>
     <string name="info_serial">Seri numarası: %1$s</string>
     <string name="info_hardware">Donanım: %1$s</string>
+    <!-- Fonts -->
+    <string name="settings_fonts">Yazı tipleri</string>
+    <string name="fonts_manage">Kendi yazı tiplerini yönet</string>
+    <string name="fonts_title">Yazı tiplerini yönet</string>
+    <string name="fonts_add">Yazı tipi ekle</string>
+    <string name="fonts_empty">Henüz kendi yazı tipin yok. Cihazından TTF veya OTF dosyaları eklemek için yukarıdaki \"+\" düğmesini kullan.</string>
+    <string name="fonts_source">Dosya: %1$s</string>
+    <string name="fonts_rename">Yeniden adlandır</string>
+    <string name="fonts_rename_title">Görünen ad</string>
+    <string name="fonts_rename_hint">Yazı tipi dosyasındaki adı yeniden kullanmak için boş bırak.</string>
+    <string name="fonts_replace">Dosyayı değiştir</string>
+    <string name="fonts_delete">Kaldır</string>
+    <string name="fonts_delete_title">\"%1$s\" kaldırılsın mı?</string>
+    <string name="fonts_delete_message">Şablonlar başvuruyu korur ve yazı tipi yeniden eklendiğinde onu tekrar gösterir.</string>
+    <string name="fonts_missing_hint">\"%1$s\" yazı tipi eksik, varsayılan bir yazı tipi gösteriliyor.</string>
+    <string name="toast_font_added">%1$s eklendi</string>
+    <string name="toast_fonts_added">%1$d yazı tipi eklendi</string>
+    <string name="toast_fonts_added_partial">%2$d yazı tipinden %1$d tanesi eklendi</string>
+    <string name="err_font_invalid">Geçerli bir yazı tipi dosyası değil</string>
+    <string name="err_font_too_large">Yazı tipi dosyası çok büyük (en fazla 32 MB)</string>
+    <string name="err_font_duplicate">\"%1$s\" zaten ekli</string>
+
     <string name="settings_diagnostics">Tanılama</string>
     <string name="settings_testtools">Test yazdırma araçları (geometri deseni)</string>
     <string name="settings_experimental">Deneysel</string>
     <string name="settings_experimental_hint">Deneysel yazıcı komutları, P15\'te doğrulanmadı. Yalnızca yazıcı bağlıyken; emin değilsen yoksay.</string>
-    <string name="exp_learn_gap">Etiket boşluğunu kalibre et</string>
+    <string name="exp_density_value">Baskı yoğunluğu: %1$s</string>
+    <string name="exp_density_off">kapalı</string>
+    <string name="exp_density_hint">P15\'in 0x1F yoğunluk komutunu kabul edip etmediğini sınar. 0 = kapalı (standart baskı değişmez), 1 ile 15 arası = daha koyu. Bir sonraki baskıda geçerli olur.</string>
     <string name="settings_about">Hakkında</string>
     <string name="about_text">LaBLEr %1$s\n\nBluetooth LE üzerinden P15 etiket yazıcısı için bağımsız FOSS uygulaması. Protokol, kurulum gerektirmeden Chrome tarayıcılarda çalışan bir web sürümü olan BleWebler\'dan tersine mühendislikle elde edildi. Hiçbir kod alınmadı.</string>
     <string name="scan_title">Yazıcı ara</string>
@@ -166,7 +210,7 @@
 
     <!-- Test print -->
     <string name="testprint_title">Test yazdırma</string>
-    <string name="testprint_geometry">Geometri test deseni (40 mm)</string>
+    <string name="testprint_geometry">Geometri test deseni (%1$d mm)</string>
     <string name="testprint_text_label">Metin örneği</string>
     <string name="testprint_show">Önizlemeyi göster</string>
 
@@ -220,7 +264,7 @@
     <string name="print_need_printer">Yazdırmak için bir yazıcı bağlı olmalı.</string>
     <string name="perm_bluetooth_missing">Bluetooth izni eksik. İzin verilmeden hiçbir yazıcıya bağlanılamaz.</string>
     <string name="print_printer_settings">Yazıcı ayarları</string>
-    <string name="prop_barcode_caption">Metni göster</string>
+    <string name="prop_barcode_caption">Açıklama</string>
     <string name="prop_barcode_data">İçerik</string>
     <string name="prop_barcode_type">Tür</string>
     <string name="prop_image_threshold">Eşik</string>
@@ -246,4 +290,73 @@
     <string name="qr_url">URL</string>
     <string name="qr_wifi_pw_error_wep">5 veya 13 karakter</string>
     <string name="qr_wifi_pw_error_wpa">8 ila 63 karakter</string>
+    <string name="cd_view_options">Görünüm</string>
+    <string name="cd_sort_options">Sıralama</string>
+    <string name="cd_filter_options">Filtre</string>
+    <string name="cd_sort_reset">Sıralamayı sıfırla</string>
+    <string name="cd_filter_reset">Filtreyi sıfırla</string>
+    <string name="menu_view_tiles">Kutucuk</string>
+    <string name="menu_view_list">Liste</string>
+    <string name="sort_name">Ad</string>
+    <string name="sort_updated">Düzenlenme</string>
+    <string name="sort_prints">Baskılar</string>
+    <string name="menu_history">Baskı geçmişi</string>
+    <string name="filter_title">Filtre</string>
+    <string name="filter_media">Kağıt</string>
+    <string name="filter_width">Şerit genişliği</string>
+    <string name="filter_length">Uzunluk</string>
+    <string name="filter_printer">Yazıcı</string>
+    <string name="filter_other">Diğer</string>
+    <string name="filter_favorites_only">Yalnızca favoriler</string>
+    <string name="filter_has_code">Kodlu</string>
+    <string name="filter_reset">Sıfırla</string>
+    <string name="filter_matches">%1$d etiket</string>
+    <string name="filter_width_mm">%1$d mm</string>
+    <string name="filter_option_count">%1$s (%2$d)</string>
+    <string name="length_upto">%1$d mm\'ye kadar</string>
+    <string name="length_range">%1$d-%2$d mm</string>
+    <string name="length_over">%1$d mm üzeri</string>
+    <string name="family_phomemo">Marklife</string>
+    <string name="family_dymo">Dymo</string>
+    <string name="field_margin_mm">Kenar boşluğu (mm)</string>
+    <string name="cd_more">Bir artır</string>
+    <string name="cd_less">Bir azalt</string>
+    <string name="settings_calibration">Kalibrasyon</string>
+    <string name="settings_calibration_hint">Yazıcı olmadan belirlenemeyen değerler. Bir değişiklik sonraki baskıdan itibaren geçerlidir. Alanı boş bırakırsan uygulamanın getirdiği değer kullanılır.</string>
+    <string name="calib_reset">Varsayılanlara dön</string>
+    <string name="calib_reset_length">Sıfırla</string>
+    <string name="calib_reset_confirm_title">Kalibrasyon sıfırlansın mı?</string>
+    <string name="calib_reset_confirm_text">Baskı uzunluğu yeniden varsayılan değere göre belirlenir.</string>
+    <string name="calib_default">Varsayılan: %1$s</string>
+    <string name="calib_dots_per_mm">Milimetre başına nokta</string>
+    <string name="calib_length_title">Baskı uzunluğunu kalibre et</string>
+    <string name="calib_length_action">Kalibre et</string>
+    <string name="calib_length_body">Alt kenardaki iki işaret arasını, ortadan ortaya ölç. Yaklaşık %1$s mm olmalı, ancak baskının daha doğru çıkması için ölçtüğün tam uzunluğu gir (örn. %2$s mm).</string>
+    <string name="calib_length_field">Ölçülen uzunluk</string>
+    <string name="calib_length_implausible">Bu, beklenen %1$s mm değerinden çok uzak. Alttaki iki işaret yerine üst kenardaki milimetre çizgilerini mi ölçtün?</string>
+    <string name="calib_length_current">%2$s yerine %1$s nokta/mm</string>
+    <string name="calib_length_dpi">(%2$s yerine %1$s dpi)</string>
+    <string name="calib_length_measured">Son ölçüm: %1$s mm</string>
+    <string name="calib_length_none">Kalibre edilmedi, varsayılan değer geçerli</string>
+    <string name="calib_head_dots">Kafa boyunca yazdırılabilir nokta</string>
+    <string name="calib_row_bit_offset">Sütun içindeki satır kayması</string>
+    <string name="calib_reverse_column_bytes">Bir sütunun bayt sırasını ters çevir</string>
+    <string name="calib_await_print_result">Yazıcının sonucu bildirmesini bekle</string>
+    <string name="about_thanks_title">Teşekkürler</string>
+    <string name="about_thanks_dymo">LetraTag 200B protokolü için %1$s</string>
+    <string name="err_printer_mismatch">Bu etiket başka bir yazıcı için tasarlandı</string>
+    <string name="err_media_unsupported">Bağlı yazıcı bu kağıt türünü desteklemiyor</string>
+    <string name="err_mtu_too_small">Bu telefon bu yazıcı için fazla küçük bir Bluetooth paket boyutu belirledi (%1$d bayt gerekli)</string>
+    <string name="err_no_cassette">Yazıcıda şerit kaseti yok</string>
+    <string name="err_battery_too_low">Yazdırmak için pil çok zayıf</string>
+    <string name="err_print_canceled">Baskı yazıcıda iptal edildi</string>
+    <string name="code_hint_qr">Kare, en çok veriyi alır</string>
+    <string name="code_hint_rmqr">Dar şeritte noktaları büyük tutar</string>
+    <string name="code_hint_datamatrix">Kompakt, sanayide yaygın</string>
+    <string name="code_hint_code128">Her türlü metin, olağan seçim</string>
+    <string name="code_hint_ean13">Perakende, tam 13 rakam</string>
+    <string name="code_hint_upca">Perakende, tam 12 rakam</string>
+    <string name="code_hint_code39">Büyük harf ve rakam, yaygın okunur</string>
+    <string name="code_hint_itf">Yalnızca rakam, her zaman çift sayıda</string>
+    <string name="size_auto">Otomatik</string>
 </resources>

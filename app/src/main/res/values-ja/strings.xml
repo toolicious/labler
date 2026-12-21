@@ -38,6 +38,7 @@
     <string name="menu_duplicate">複製</string>
     <string name="menu_export">エクスポート</string>
     <string name="menu_delete">削除</string>
+    <string name="menu_delete_prefix">削除:</string>
     <string name="toast_export_failed">エクスポートに失敗しました: %1$s</string>
     <string name="toast_export_ok">エクスポートしました。</string>
     <string name="toast_import_failed">インポートに失敗しました: %1$s</string>
@@ -54,6 +55,18 @@
     <string name="field_length_mm">長さ (mm)</string>
     <string name="media_die_cut">ダイカットラベル</string>
     <string name="media_continuous">連続</string>
+    <string name="field_media">用紙</string>
+    <string name="field_tape_width">テープ幅 (高さ)</string>
+    <string name="field_length">長さ</string>
+    <string name="length_variable">可変</string>
+    <string name="length_fixed">固定</string>
+    <string name="length_manual">手動</string>
+    <string name="length_hint_variable">内容に合わせて自動的に伸びますが、この値より短くはなりません。</string>
+    <string name="length_hint_manual">編集画面で端をドラッグします。ダブルタップすると内容に合わせて揃います。</string>
+    <string name="length_hint_fixed">内容に関係なく、常にちょうどこの長さになります。</string>
+    <string name="edge_start">開始</string>
+    <string name="edge_end">終了</string>
+    <string name="field_min_length_mm">最小の長さ (mm)</string>
 
     <!-- Editor -->
     <string name="group_add">追加</string>
@@ -62,7 +75,8 @@
     <string name="add_symbol">記号</string>
     <string name="add_frame">枠</string>
     <string name="element_frame">枠</string>
-    <string name="editor_hint">ラベル上の要素をタップするか、上から追加します。選択した要素はドラッグで移動でき、右下のハンドルでサイズを変更します。</string>
+    <string name="editor_hint">ラベルに要素を追加し、直接またはリストから選択して、ドラッグで移動、角のハンドルでサイズを変更します。</string>
+    <string name="editor_hint_free_move">ダブルタップして 2 回目のタップを押したまま動かすと、スナップなしで自由に移動できます。</string>
     <string name="group_format">書式</string>
     <string name="group_align">配置</string>
     <string name="group_variables">変数</string>
@@ -101,6 +115,7 @@
     <string name="var_time">time</string>
     <string name="var_number">#</string>
     <string name="var_var">var</string>
+    <string name="var_format_hint">長押しで他の形式</string>
     <string name="symbol_current">現在の記号</string>
     <string name="action_choose_symbol">記号を選ぶ …</string>
     <string name="symbol_field">絵文字または文字</string>
@@ -116,6 +131,10 @@
     <string name="cat_misc">その他</string>
     <string name="tab_symbols">記号</string>
     <string name="tab_emojis">絵文字</string>
+    <string name="tab_icons">アイコン</string>
+    <string name="icon_search_hint">アイコンを検索</string>
+    <string name="icon_recent_removed">最近使った項目から削除しました: %1$s</string>
+    <string name="icon_search_english">アイコンの名前とキーワードは英語です。</string>
     <string name="cat_smileys">顔文字</string>
     <string name="cat_animals">動物と自然</string>
     <string name="cat_food">食べ物</string>
@@ -126,6 +145,7 @@
     <!-- Print dialog -->
     <string name="print_title">印刷: %1$s</string>
     <string name="print_preview">プレビュー (%1$d mm、印刷どおりの1ビット):</string>
+    <string name="print_preview_auto">プレビュー (%1$d mm 可変、印刷どおりの1ビット):</string>
     <string name="print_paper">用紙:</string>
     <string name="print_copies">部数:</string>
     <string name="print_counter_start">番号は %1$d から開始</string>
@@ -145,11 +165,35 @@
     <string name="info_firmware">ファームウェア: %1$s</string>
     <string name="info_serial">シリアル番号: %1$s</string>
     <string name="info_hardware">ハードウェア: %1$s</string>
+    <!-- Fonts -->
+    <string name="settings_fonts">フォント</string>
+    <string name="fonts_manage">カスタムフォントを管理</string>
+    <string name="fonts_title">フォントの管理</string>
+    <string name="fonts_add">フォントを追加</string>
+    <string name="fonts_empty">カスタムフォントはまだありません。上の「+」から端末の TTF または OTF ファイルを追加できます。</string>
+    <string name="fonts_source">ファイル: %1$s</string>
+    <string name="fonts_rename">名前を変更</string>
+    <string name="fonts_rename_title">表示名</string>
+    <string name="fonts_rename_hint">空にすると、フォントファイルの名前に戻ります。</string>
+    <string name="fonts_replace">ファイルを差し替え</string>
+    <string name="fonts_delete">削除</string>
+    <string name="fonts_delete_title">「%1$s」を削除しますか？</string>
+    <string name="fonts_delete_message">テンプレートは参照を保持し、フォントを再び追加すると元どおり表示されます。</string>
+    <string name="fonts_missing_hint">フォント「%1$s」がありません。既定のフォントで表示しています。</string>
+    <string name="toast_font_added">%1$s を追加しました</string>
+    <string name="toast_fonts_added">%1$d 件のフォントを追加しました</string>
+    <string name="toast_fonts_added_partial">%2$d 件中 %1$d 件のフォントを追加しました</string>
+    <string name="err_font_invalid">有効なフォントファイルではありません</string>
+    <string name="err_font_too_large">フォントファイルが大きすぎます（最大 32 MB）</string>
+    <string name="err_font_duplicate">「%1$s」は既に追加されています</string>
+
     <string name="settings_diagnostics">診断</string>
     <string name="settings_testtools">テスト印刷ツール (ジオメトリパターン)</string>
     <string name="settings_experimental">実験的</string>
     <string name="settings_experimental_hint">実験的なプリンターコマンドで、P15では未検証です。プリンター接続時のみ。不明なら無視してください。</string>
-    <string name="exp_learn_gap">ラベル間隔を調整</string>
+    <string name="exp_density_value">印刷濃度: %1$s</string>
+    <string name="exp_density_off">オフ</string>
+    <string name="exp_density_hint">P15 が 0x1F 濃度コマンドを受け付けるか試します。0 = オフ（標準の印刷のまま）、1 から 15 = より濃く。次回の印刷から反映されます。</string>
     <string name="settings_about">このアプリについて</string>
     <string name="about_text">LaBLEr %1$s\n\nBluetooth LE 経由の P15 ラベルプリンター用の独立した FOSS アプリです。プロトコルは、インストール不要で Chrome ブラウザーで動作するウェブ版 BleWebler からリバースエンジニアリングして得たものです。コードは一切流用していません。</string>
     <string name="scan_title">プリンターを探す</string>
@@ -166,7 +210,7 @@
 
     <!-- Test print -->
     <string name="testprint_title">テスト印刷</string>
-    <string name="testprint_geometry">ジオメトリテストパターン (40 mm)</string>
+    <string name="testprint_geometry">ジオメトリテストパターン (%1$d mm)</string>
     <string name="testprint_text_label">テキスト見本</string>
     <string name="testprint_show">プレビューを表示</string>
 
@@ -220,7 +264,7 @@
     <string name="print_need_printer">印刷するにはプリンターを接続する必要があります。</string>
     <string name="perm_bluetooth_missing">Bluetooth の権限がありません。許可しないとプリンターに接続できません。</string>
     <string name="print_printer_settings">プリンター設定</string>
-    <string name="prop_barcode_caption">テキストを表示</string>
+    <string name="prop_barcode_caption">キャプション</string>
     <string name="prop_barcode_data">内容</string>
     <string name="prop_barcode_type">種類</string>
     <string name="prop_image_threshold">しきい値</string>
@@ -246,4 +290,73 @@
     <string name="qr_url">URL</string>
     <string name="qr_wifi_pw_error_wep">5 文字または 13 文字</string>
     <string name="qr_wifi_pw_error_wpa">8 ～ 63 文字</string>
+    <string name="cd_view_options">表示</string>
+    <string name="cd_sort_options">並べ替え</string>
+    <string name="cd_filter_options">フィルター</string>
+    <string name="cd_sort_reset">並べ替えをリセット</string>
+    <string name="cd_filter_reset">フィルターをリセット</string>
+    <string name="menu_view_tiles">タイル</string>
+    <string name="menu_view_list">リスト</string>
+    <string name="sort_name">名前</string>
+    <string name="sort_updated">更新日</string>
+    <string name="sort_prints">印刷回数</string>
+    <string name="menu_history">印刷履歴</string>
+    <string name="filter_title">フィルター</string>
+    <string name="filter_media">用紙</string>
+    <string name="filter_width">テープ幅</string>
+    <string name="filter_length">長さ</string>
+    <string name="filter_printer">プリンター</string>
+    <string name="filter_other">その他</string>
+    <string name="filter_favorites_only">お気に入りのみ</string>
+    <string name="filter_has_code">コードあり</string>
+    <string name="filter_reset">リセット</string>
+    <string name="filter_matches">%1$d 件のラベル</string>
+    <string name="filter_width_mm">%1$d mm</string>
+    <string name="filter_option_count">%1$s (%2$d)</string>
+    <string name="length_upto">%1$d mm 以下</string>
+    <string name="length_range">%1$d-%2$d mm</string>
+    <string name="length_over">%1$d mm 超</string>
+    <string name="family_phomemo">Marklife</string>
+    <string name="family_dymo">Dymo</string>
+    <string name="field_margin_mm">余白 (mm)</string>
+    <string name="cd_more">1つ増やす</string>
+    <string name="cd_less">1つ減らす</string>
+    <string name="settings_calibration">キャリブレーション</string>
+    <string name="settings_calibration_hint">プリンターなしでは確定できなかった値です。変更は次回の印刷から反映されます。空欄にするとアプリの既定値が使われます。</string>
+    <string name="calib_reset">既定値に戻す</string>
+    <string name="calib_reset_length">リセット</string>
+    <string name="calib_reset_confirm_title">キャリブレーションをリセットしますか？</string>
+    <string name="calib_reset_confirm_text">印刷される長さは再び既定値に従います。</string>
+    <string name="calib_default">既定値: %1$s</string>
+    <string name="calib_dots_per_mm">1 mm あたりのドット数</string>
+    <string name="calib_length_title">印刷される長さを調整</string>
+    <string name="calib_length_action">調整</string>
+    <string name="calib_length_body">下端にある2つのマークの中心から中心までを測ってください。およそ %1$s mm になるはずですが、印刷がより正確になるよう、実際に測った長さ (例: %2$s mm) を入力してください。</string>
+    <string name="calib_length_field">測定した長さ</string>
+    <string name="calib_length_implausible">想定の %1$s mm から大きく離れています。下の2つのマークではなく、上端のミリ目盛りを測っていませんか？</string>
+    <string name="calib_length_current">%2$s ではなく %1$s ドット/mm</string>
+    <string name="calib_length_dpi">(%2$s ではなく %1$s dpi)</string>
+    <string name="calib_length_measured">前回の測定: %1$s mm</string>
+    <string name="calib_length_none">未調整、既定値が使われます</string>
+    <string name="calib_head_dots">ヘッド幅の印刷可能ドット数</string>
+    <string name="calib_row_bit_offset">列内の行オフセット</string>
+    <string name="calib_reverse_column_bytes">列のバイト順を反転</string>
+    <string name="calib_await_print_result">プリンターからの結果を待つ</string>
+    <string name="about_thanks_title">謝辞</string>
+    <string name="about_thanks_dymo">LetraTag 200B のプロトコルについて %1$s</string>
+    <string name="err_printer_mismatch">このラベルは別のプリンター用に作られています</string>
+    <string name="err_media_unsupported">接続中のプリンターはこの用紙に対応していません</string>
+    <string name="err_mtu_too_small">この端末はこのプリンターには小さすぎる Bluetooth パケットサイズで接続しました (%1$d バイト必要)</string>
+    <string name="err_no_cassette">プリンターにテープカセットがありません</string>
+    <string name="err_battery_too_low">電池残量が少なく印刷できません</string>
+    <string name="err_print_canceled">プリンター側で印刷が中止されました</string>
+    <string name="code_hint_qr">正方形、最も多く入る</string>
+    <string name="code_hint_rmqr">細いテープでもドットを大きく保つ</string>
+    <string name="code_hint_datamatrix">小さくまとまる、産業で一般的</string>
+    <string name="code_hint_code128">任意のテキスト、通常はこれ</string>
+    <string name="code_hint_ean13">小売向け、13桁ちょうど</string>
+    <string name="code_hint_upca">小売向け、12桁ちょうど</string>
+    <string name="code_hint_code39">大文字と数字、広く読める</string>
+    <string name="code_hint_itf">数字のみ、必ず偶数桁</string>
+    <string name="size_auto">自動</string>
 </resources>

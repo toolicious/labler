@@ -36,8 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.toolicious.labler.R
@@ -45,16 +47,15 @@ import io.github.toolicious.labler.ble.PrinterState
 import io.github.toolicious.labler.model.LabelTemplate
 import io.github.toolicious.labler.model.Placeholders
 import io.github.toolicious.labler.printer.MediaType
+import io.github.toolicious.labler.render.FontRegistry
 import io.github.toolicious.labler.render.LabelRenderer
 import io.github.toolicious.labler.render.MonoConverter
 import io.github.toolicious.labler.ui.components.ClearButton
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import io.github.toolicious.labler.ui.components.placeholderContext
 
 /**
  * Print dialog for templates: resolves placeholders (with input fields for
- * {frage:...}), shows the pixel-accurate 1-bit preview of the first copy and
+ * {var:...}), shows the pixel-accurate 1-bit preview of the first copy and
  * updates counter and history after printing.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,16 +77,21 @@ fun TemplatePrintSheet(
     var copies by remember { mutableIntStateOf(1) }
     var media by remember { mutableStateOf(template.spec.media) }
 
-    val previewImage = remember(template, answers) {
-        val now = Date()
-        val context = Placeholders.Context(
-            dateText = SimpleDateFormat("dd.MM.yyyy", Locale.GERMANY).format(now),
-            timeText = SimpleDateFormat("HH:mm", Locale.GERMANY).format(now),
-            counter = template.counterValue,
-            answers = answers,
-        )
-        val resolved = Placeholders.resolve(template.elements, context)
-        LabelRenderer.renderMono(template.spec, LabelRenderer.reanchor(template.elements, resolved))
+    // The revision is a key too, because custom fonts load in the background and may only
+    // become available after this sheet is already on screen.
+    // Resolved elements drive both the preview and its stated length: on an auto-length tape the
+    // length only becomes real once the placeholders carry their actual values, so this is where
+    // the user finally sees what will come out of the printer.
+    val context = LocalContext.current
+    val resolvedElements = remember(template, answers, context, FontRegistry.revision) {
+        val placeholders = placeholderContext(context, template.counterValue, answers)
+        LabelRenderer.reanchor(template.elements, Placeholders.resolve(template.elements, placeholders))
+    }
+    val previewImage = remember(resolvedElements) {
+        LabelRenderer.renderMono(template.spec, resolvedElements)
+    }
+    val previewLengthMm = remember(resolvedElements) {
+        LabelRenderer.effectiveLengthMm(template.spec, resolvedElements)
     }
     val previewBitmap = remember(previewImage) { MonoConverter.toBitmap(previewImage).asImageBitmap() }
 
@@ -102,20 +108,29 @@ fun TemplatePrintSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = { if (!working) onDismiss() }) {
+    // Closable while a job runs: the print lives in the application scope and carries on,
+    // and the status chip keeps showing it. Holding the sheet shut left the whole app
+    // looking frozen for as long as the printer stayed quiet.
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Text(stringResource(R.string.print_title, template.name), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.print_title, template.name),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.height(12.dp))
 
             questions.forEach { question ->
                 OutlinedTextField(
                     value = answers[question].orEmpty(),
                     onValueChange = { answers = answers + (question to it) },
-                    label = { Text(question) },
+                    // The question is written into the label as {var:...}, so it can be any length.
+                    label = { Text(question, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
@@ -129,7 +144,10 @@ fun TemplatePrintSheet(
             }
 
             Text(
-                stringResource(R.string.print_preview, template.spec.lengthMm),
+                stringResource(
+                    if (template.spec.lengthIsAuto) R.string.print_preview_auto else R.string.print_preview,
+                    previewLengthMm,
+                ),
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(4.dp))
@@ -138,32 +156,40 @@ fun TemplatePrintSheet(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(previewImage.width.toFloat() / previewImage.height)
+                    // In millimeters, not in dots: the raster's columns are not as far apart
+                    // as its rows, so its own proportions are not the tape's.
+                    .aspectRatio(
+                        (previewImage.width / template.spec.geometry.feedDotsPerMm) /
+                            (previewImage.height / template.spec.geometry.headDotsPerMm)
+                    )
                     .border(1.dp, MaterialTheme.colorScheme.outline),
                 contentScale = ContentScale.FillBounds,
                 filterQuality = FilterQuality.None
             )
             Spacer(Modifier.height(12.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(stringResource(R.string.print_paper), style = MaterialTheme.typography.bodyMedium)
-                FilterChip(
-                    selected = media == MediaType.DIE_CUT,
-                    onClick = { media = MediaType.DIE_CUT },
-                    label = { Text(stringResource(R.string.media_die_cut)) },
-                    enabled = !working
-                )
-                FilterChip(
-                    selected = media == MediaType.CONTINUOUS,
-                    onClick = { media = MediaType.CONTINUOUS },
-                    label = { Text(stringResource(R.string.media_continuous)) },
-                    enabled = !working
-                )
+            // A printer that knows only one paper type is not asked which one to use.
+            if (template.spec.supportedMedia.size > 1) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(stringResource(R.string.print_paper), style = MaterialTheme.typography.bodyMedium)
+                    FilterChip(
+                        selected = media == MediaType.DIE_CUT,
+                        onClick = { media = MediaType.DIE_CUT },
+                        label = { Text(stringResource(R.string.media_die_cut)) },
+                        enabled = !working
+                    )
+                    FilterChip(
+                        selected = media == MediaType.CONTINUOUS,
+                        onClick = { media = MediaType.CONTINUOUS },
+                        label = { Text(stringResource(R.string.media_continuous)) },
+                        enabled = !working
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
             }
-            Spacer(Modifier.height(8.dp))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -219,7 +245,10 @@ fun TemplatePrintSheet(
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
-                    onClick = { vm.print(template, media, copies, answers) },
+                    onClick = {
+                        val placeholders = placeholderContext(context, template.counterValue, answers)
+                        vm.print(template, media, copies, placeholders)
+                    },
                     enabled = !working && printerState is PrinterState.Ready
                 ) { Text(stringResource(R.string.action_print)) }
                 OutlinedButton(onClick = onDismiss, enabled = !working) { Text(stringResource(R.string.action_cancel)) }

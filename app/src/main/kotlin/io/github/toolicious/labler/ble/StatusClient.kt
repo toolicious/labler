@@ -1,9 +1,14 @@
 package io.github.toolicious.labler.ble
 
-import io.github.toolicious.labler.printer.Protocol
+import io.github.toolicious.labler.printer.PrintResult
+import io.github.toolicious.labler.printer.PrinterProtocol
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.withTimeout
 
@@ -15,19 +20,26 @@ data class PrinterInfo(
 )
 
 /**
- * Status queries (battery, model, firmware, serial number, hardware). The commands go
- * to the print characteristic FF02, the responses arrive as notifications on FF01 of the
- * same service. Strictly optional: if FF01 is missing or the printer does not respond, all
- * methods return null; printing remains unaffected.
+ * Everything the printer says about itself, over the notify characteristic of its print service.
+ *
+ * Two families use that channel differently. One answers questions put to it (battery, model,
+ * firmware, serial, hardware), the other stays quiet until a job is through and then reports how
+ * it went. Both are strictly optional: with the characteristic missing or the printer silent,
+ * every method here returns null and printing is unaffected.
  */
-class StatusClient(private val client: GattClient) {
+class StatusClient(
+    private val client: GattClient,
+    private val uuids: PrinterUuids,
+    private val protocol: PrinterProtocol,
+) {
 
+    private val queries = protocol.statusQueries
     private var ready = false
 
-    /** Enables notifications on FF01. false if the characteristic is missing. */
+    /** Enables notifications. false if the characteristic is missing. */
     suspend fun initialize(): Boolean {
-        val notify = client.findCharacteristic(PrinterUuids.PRINT_SERVICE, PrinterUuids.PRINT_NOTIFY)
-            ?: return false
+        val notifyUuid = uuids.notify ?: return false
+        val notify = client.findCharacteristic(uuids.service, notifyUuid) ?: return false
         ready = runCatching { client.enableNotifications(notify) }.isSuccess
         return ready
     }
@@ -54,9 +66,10 @@ class StatusClient(private val client: GattClient) {
      * plausible (>0) value. If it stays 0, 0 is accepted (genuinely empty).
      */
     suspend fun batteryPercent(): Int? {
+        val q = queries ?: return null
         var last: Int? = null
         repeat(4) { attempt ->
-            val pct = query(Protocol.QUERY_BATTERY)?.let { resp ->
+            val pct = query(q.battery)?.let { resp ->
                 if (resp.size >= 2) (resp[1].toInt() and 0xFF).coerceIn(0, 100) else null
             }
             if (pct != null) last = pct
@@ -66,12 +79,55 @@ class StatusClient(private val client: GattClient) {
         return last
     }
 
-    suspend fun printerInfo(): PrinterInfo = PrinterInfo(
-        model = queryText(Protocol.QUERY_MODEL),
-        firmware = queryText(Protocol.QUERY_FIRMWARE),
-        serial = queryText(Protocol.QUERY_SERIAL),
-        hardware = queryText(Protocol.QUERY_HARDWARE),
-    )
+    suspend fun printerInfo(): PrinterInfo {
+        val q = queries ?: return PrinterInfo(null, null, null, null)
+        return PrinterInfo(
+            model = queryText(q.model),
+            firmware = queryText(q.firmware),
+            serial = queryText(q.serial),
+            hardware = queryText(q.hardware),
+        )
+    }
+
+    /**
+     * Runs [send] and waits for the printer's verdict on the job it just received.
+     *
+     * The write happens from inside the collector, so a printer that answers the instant the last
+     * byte lands cannot beat the subscription to it. Null on a timeout, which is deliberately not
+     * an error: the tape has most likely come out fine and a job is not worth failing over a
+     * missing receipt.
+     *
+     * The first reply is taken as the verdict. The reference implementation instead discards a
+     * first reply of 0 or 1, expecting the printer to say that it has started and then how it
+     * went, but the LetraTag 200B sends one message and no more: 1B 52 00 for a finished job and
+     * 1B 52 04 for a cancelled one. Skipping it left every successful print waiting out the clock
+     * for a second message that never came. Taking it costs nothing on a printer that does send
+     * two, because the only codes that would ever have been skipped are the two that both mean
+     * the job is through.
+     */
+    suspend fun awaitPrintResult(timeoutMs: Long, send: suspend () -> Unit): PrintResult? {
+        val notifyUuid = uuids.notify
+        if (!ready || notifyUuid == null) {
+            send()
+            return null
+        }
+        return try {
+            withTimeout(timeoutMs) {
+                client.events
+                    .onSubscription { send() }
+                    .filterIsInstance<GattEvent.Notification>()
+                    .filter { it.uuid == notifyUuid }
+                    // Logged raw: a printer that says nothing and one that says something we fail
+                    // to read look the same from the outside, and only the log tells them apart.
+                    .onEach { bleLog("notify " + it.value.joinToString(" ") { b -> "%02X".format(b) }) }
+                    .mapNotNull { protocol.parsePrintResult(it.value) }
+                    .first()
+            }
+        } catch (timeout: TimeoutCancellationException) {
+            // Only the wait ran out. A failed write throws out of here instead.
+            null
+        }
+    }
 
     private suspend fun queryText(cmd: ByteArray): String? =
         query(cmd)
@@ -81,18 +137,18 @@ class StatusClient(private val client: GattClient) {
             ?.takeIf { it.isNotEmpty() }
 
     private suspend fun query(cmd: ByteArray, timeoutMs: Long = 1000): ByteArray? {
-        if (!ready) return null
-        val writeChar = client.findCharacteristic(PrinterUuids.PRINT_SERVICE, PrinterUuids.PRINT_WRITE)
-            ?: return null
+        if (!ready || queries == null) return null
+        val notifyUuid = uuids.notify ?: return null
+        val writeChar = client.findCharacteristic(uuids.service, uuids.write) ?: return null
         val response = runCatching {
             withTimeout(timeoutMs) {
                 client.events
                     .onSubscription { client.writeCharacteristic(writeChar, cmd) }
                     .filterIsInstance<GattEvent.Notification>()
-                    .first { it.uuid == PrinterUuids.PRINT_NOTIFY }
+                    .first { it.uuid == notifyUuid }
             }
         }.getOrNull()
-        delay(Protocol.QUERY_GAP_MS)
+        delay(protocol.transport.queryGapMs)
         return response?.value
     }
 }

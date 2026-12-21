@@ -4,6 +4,7 @@ import io.github.toolicious.labler.model.LabelElement
 import io.github.toolicious.labler.model.LabelSpec
 import io.github.toolicious.labler.model.LabelTemplate
 import io.github.toolicious.labler.printer.MediaType
+import io.github.toolicious.labler.printer.PrinterFamily
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -66,6 +67,9 @@ class TemplateRepository(private val dao: TemplateDao, private val json: Json) {
 
     suspend fun setCounter(id: String, value: Int) = dao.setCounter(id, value)
 
+    /** Counts [copies] more labels printed from this template. */
+    suspend fun addPrints(id: String, copies: Int) = dao.addPrints(id, copies)
+
     suspend fun delete(id: String) = dao.delete(id)
 
     /** Snapshot of all templates (for the backup export). */
@@ -86,10 +90,16 @@ class TemplateRepository(private val dao: TemplateDao, private val json: Json) {
             tapeWidthMm = tapeWidthMm,
             lengthMm = lengthMm,
             media = runCatching { MediaType.valueOf(media) }.getOrDefault(MediaType.DIE_CUT),
+            autoLength = autoLength,
+            manualEdges = manualEdges,
+            leadingMm = leadingMm,
+            marginPx = marginPx,
+            family = PrinterFamily.ofName(family),
         ),
         elements = decodeElements(schemaVersion, elementsJson),
         favorite = favorite,
         counterValue = counterValue,
+        printCount = printCount,
         createdAt = createdAt,
         updatedAt = updatedAt,
     )
@@ -100,10 +110,16 @@ class TemplateRepository(private val dao: TemplateDao, private val json: Json) {
         tapeWidthMm = spec.tapeWidthMm,
         lengthMm = spec.lengthMm,
         media = spec.media.name,
+        autoLength = spec.autoLength,
+        manualEdges = spec.manualEdges,
+        leadingMm = spec.leadingMm,
+        marginPx = spec.marginPx,
+        family = spec.family.name,
         elementsJson = json.encodeToString(elements),
         schemaVersion = SCHEMA_VERSION,
         favorite = favorite,
         counterValue = counterValue,
+        printCount = printCount,
         createdAt = createdAt,
         updatedAt = updatedAt,
     )

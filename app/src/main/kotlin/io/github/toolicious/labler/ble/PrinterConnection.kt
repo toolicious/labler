@@ -3,11 +3,15 @@ package io.github.toolicious.labler.ble
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGattCharacteristic
 import android.content.Context
-import io.github.toolicious.labler.printer.Protocol
+import io.github.toolicious.labler.R
+import io.github.toolicious.labler.printer.PrinterProtocol
+import io.github.toolicious.labler.printer.TransportProfile
 
-/** Established connection to the printer including the negotiated chunk size. */
+/** Established connection to a printer including its protocol and the negotiated chunk size. */
 class PrinterConnection private constructor(
     val client: GattClient,
+    val protocol: PrinterProtocol,
+    val uuids: PrinterUuids,
     val writeChar: BluetoothGattCharacteristic,
     val chunkSize: Int,
     val mtu: Int,
@@ -18,25 +22,38 @@ class PrinterConnection private constructor(
         suspend fun open(
             context: Context,
             device: BluetoothDevice,
+            protocol: PrinterProtocol,
             autoConnect: Boolean = false,
             connectTimeoutMs: Long? = 10_000,
             log: (String) -> Unit = {},
         ): PrinterConnection {
             val client = GattClient()
+            val uuids = PrinterUuids.of(protocol.ble)
             try {
                 client.connect(context, device, autoConnect, connectTimeoutMs)
                 log("Connected, discovering services ...")
                 client.discoverServices()
-                val writeChar = client.findCharacteristic(PrinterUuids.PRINT_SERVICE, PrinterUuids.PRINT_WRITE)
-                    ?: error("Print characteristic (0xFF02) not found. Is this a P15/P12/L13?")
-                val mtu = client.requestMtu(Protocol.REQUESTED_MTU)
-                val chunkSize = if (mtu >= Protocol.MIN_MTU_FOR_FULL_CHUNKS) {
-                    Protocol.CHUNK_SIZE
-                } else {
-                    Protocol.FALLBACK_CHUNK_SIZE
+                val writeChar = client.findCharacteristic(uuids.service, uuids.write)
+                    ?: error(
+                        "Print characteristic not found. " +
+                            "Is this a ${protocol.ble.namePrefixes.joinToString("/")}?"
+                    )
+                val transport = protocol.transport
+                // A phone answers the request with whatever it and the printer agree on, so
+                // the chunk follows the packet that came back rather than the one asked for.
+                val mtu = client.requestMtu(transport.requestedMtu)
+                val usable = mtu - TransportProfile.ATT_OVERHEAD
+                if (usable < transport.minChunkSize) {
+                    error(
+                        context.getString(
+                            R.string.err_mtu_too_small,
+                            transport.minChunkSize + TransportProfile.ATT_OVERHEAD,
+                        )
+                    )
                 }
+                val chunkSize = minOf(transport.chunkSize, usable)
                 log("MTU $mtu, chunk size $chunkSize bytes")
-                return PrinterConnection(client, writeChar, chunkSize, mtu)
+                return PrinterConnection(client, protocol, uuids, writeChar, chunkSize, mtu)
             } catch (t: Throwable) {
                 client.close()
                 throw t

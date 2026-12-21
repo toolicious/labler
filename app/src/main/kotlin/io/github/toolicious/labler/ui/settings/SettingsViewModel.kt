@@ -6,7 +6,12 @@ import androidx.lifecycle.viewModelScope
 import io.github.toolicious.labler.App
 import io.github.toolicious.labler.ble.FoundPrinter
 import io.github.toolicious.labler.ble.PrinterScanner
-import io.github.toolicious.labler.printer.Protocol
+import io.github.toolicious.labler.ble.PrinterState
+import io.github.toolicious.labler.printer.PrinterFamily
+import io.github.toolicious.labler.printer.PrinterProtocols
+import io.github.toolicious.labler.printer.ProtocolTuning
+import io.github.toolicious.labler.printer.TestPattern
+import io.github.toolicious.labler.printer.Tunable
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -28,6 +33,10 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     val savedPrinter = container.settings.savedPrinter
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** Experimental 0x1F print density: 0 = off, 1..15 = darkness. Applied on the next print. */
+    val printDensity = container.settings.printDensity
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
     private val _scanning = MutableStateFlow(false)
     val scanning = _scanning.asStateFlow()
 
@@ -41,8 +50,65 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     /** Found devices, filtered to known printer prefixes by default. */
     val visibleResults = combine(_scanResults, _showAll) { list, all ->
         if (all) list
-        else list.filter { f -> Protocol.DEVICE_NAME_PREFIXES.any { f.name.startsWith(it) } }
+        else list.filter { f -> PrinterProtocols.matchName(f.name) != null }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /**
+     * The family whose calibration is on offer: the connected printer, or failing that the
+     * remembered one. Null where that family has nothing left to pin down, which hides the
+     * whole section.
+     */
+    val calibrationFamily = combine(printerState, savedPrinter) { state, saved ->
+        val family = (state as? PrinterState.Ready)?.family ?: saved?.family
+        family?.takeIf { PrinterProtocols.baseOf(it).tunables.isNotEmpty() }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Values stored for that family, empty where the protocol's own are in use. */
+    val calibration = combine(container.settings.protocolTuning, calibrationFamily) { tuning, family ->
+        family?.let { tuning[it] } ?: ProtocolTuning.NONE
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ProtocolTuning.NONE)
+
+    fun setCalibration(tunable: Tunable, value: String?) {
+        val family = calibrationFamily.value ?: return
+        viewModelScope.launch { container.settings.saveTuning(family, tunable, value) }
+    }
+
+    /**
+     * Works the feed resolution out of a measured distance. The app knows how many dots the
+     * test pattern puts between its two calibration marks, the user supplies what the ruler
+     * showed. The measurement is kept alongside so the settings screen can show what was
+     * entered rather than only what was made of it.
+     */
+    fun calibrateFromMeasurement(measuredMm: Float) {
+        if (measuredMm <= 0f) return
+        val family = calibrationFamily.value ?: return
+        val span = TestPattern.calibrationSpanDots(PrinterProtocols.baseOf(family).geometry)
+        setCalibration(Tunable.DOTS_PER_MM, (span / measuredMm).toString())
+        viewModelScope.launch {
+            container.settings.saveCalibrationMeasurement(family, measuredMm.toString())
+        }
+    }
+
+    /** What the user last typed into the calibration dialog, for showing it back to them. */
+    val calibrationMeasurement =
+        combine(container.settings.calibrationMeasurements, calibrationFamily) { measured, family ->
+            family?.let { measured[it] }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Drops only the length calibration, leaving anything else a family offers alone. */
+    fun resetLengthCalibration() {
+        val family = calibrationFamily.value ?: return
+        setCalibration(Tunable.DOTS_PER_MM, null)
+        viewModelScope.launch { container.settings.saveCalibrationMeasurement(family, null) }
+    }
+
+    fun resetCalibration() {
+        val family = calibrationFamily.value ?: return
+        viewModelScope.launch {
+            container.settings.clearTuning(family)
+            container.settings.saveCalibrationMeasurement(family, null)
+        }
+    }
 
     private var scanJob: Job? = null
 
@@ -83,8 +149,11 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun connectTo(found: FoundPrinter) {
         stopScan()
+        // "Show all" can offer a device no family claims. Connecting to one anyway is the
+        // user overriding the filter, and it gets the family the app has always assumed.
+        val family = PrinterProtocols.matchName(found.name)?.family ?: PrinterFamily.DEFAULT
         viewModelScope.launch {
-            runCatching { manager.connect(found.device, found.name) }
+            runCatching { manager.connect(found.device, found.name, family) }
         }
     }
 
@@ -96,19 +165,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { manager.forget() }
     }
 
-    private val _commandFeedback = MutableStateFlow<String?>(null)
-    val commandFeedback = _commandFeedback.asStateFlow()
-
-    /** Experimental: teach the gap detection. */
-    fun learnGap() {
-        viewModelScope.launch {
-            _commandFeedback.value = runCatching {
-                manager.sendCommand(Protocol.LEARN_GAP)
-            }.fold(
-                onSuccess = { "Teach command sent. The printer may feed a few labels." },
-                onFailure = { "Error: ${it.message}" },
-            )
-        }
+    /** Experimental 0x1F print density (0 = off, 1..15 = darkness). Takes effect on the next print. */
+    fun setPrintDensity(level: Int) {
+        viewModelScope.launch { container.settings.savePrintDensity(level) }
     }
 
     override fun onCleared() {

@@ -38,6 +38,7 @@
     <string name="menu_duplicate">Dupliquer</string>
     <string name="menu_export">Exporter</string>
     <string name="menu_delete">Supprimer</string>
+    <string name="menu_delete_prefix">Supprimer :</string>
     <string name="toast_export_failed">Échec de l\'export : %1$s</string>
     <string name="toast_export_ok">Exporté.</string>
     <string name="toast_import_failed">Échec de l\'import : %1$s</string>
@@ -54,6 +55,18 @@
     <string name="field_length_mm">Longueur (mm)</string>
     <string name="media_die_cut">Étiquette prédécoupée</string>
     <string name="media_continuous">Continu</string>
+    <string name="field_media">Papier</string>
+    <string name="field_tape_width">Largeur de bande (hauteur)</string>
+    <string name="field_length">Longueur</string>
+    <string name="length_variable">Variable</string>
+    <string name="length_fixed">Fixe</string>
+    <string name="length_manual">Manuel</string>
+    <string name="length_hint_variable">S\'allonge automatiquement avec le contenu, mais jamais plus courte que cette valeur.</string>
+    <string name="length_hint_manual">Faites glisser les bords dans l\'éditeur, un double appui les ajuste au contenu.</string>
+    <string name="length_hint_fixed">Toujours exactement cette longueur, quel que soit le contenu.</string>
+    <string name="edge_start">Début</string>
+    <string name="edge_end">Fin</string>
+    <string name="field_min_length_mm">Longueur minimale (mm)</string>
 
     <!-- Editor -->
     <string name="group_add">Ajouter</string>
@@ -62,7 +75,8 @@
     <string name="add_symbol">Symbole</string>
     <string name="add_frame">Cadre</string>
     <string name="element_frame">Cadre</string>
-    <string name="editor_hint">Touchez un élément sur l\'étiquette ou ajoutez-en un ci-dessus. Les éléments sélectionnés peuvent être déplacés ; la poignée en bas à droite redimensionne.</string>
+    <string name="editor_hint">Ajoutez des éléments à l\'étiquette, sélectionnez-les directement ou dans la liste, déplacez-les et redimensionnez-les par le coin.</string>
+    <string name="editor_hint_free_move">Appuyez deux fois et maintenez le second appui pour déplacer librement, sans magnétisme.</string>
     <string name="group_format">Format</string>
     <string name="group_align">Alignement</string>
     <string name="group_variables">Variables</string>
@@ -101,6 +115,7 @@
     <string name="var_time">time</string>
     <string name="var_number">#</string>
     <string name="var_var">var</string>
+    <string name="var_format_hint">Appui long pour les autres formats</string>
     <string name="symbol_current">Symbole actuel</string>
     <string name="action_choose_symbol">Choisir un symbole …</string>
     <string name="symbol_field">Emoji ou caractère</string>
@@ -116,6 +131,10 @@
     <string name="cat_misc">Divers</string>
     <string name="tab_symbols">Symboles</string>
     <string name="tab_emojis">Emojis</string>
+    <string name="tab_icons">Icônes</string>
+    <string name="icon_search_hint">Rechercher des icônes</string>
+    <string name="icon_recent_removed">Retiré des récents : %1$s</string>
+    <string name="icon_search_english">Les noms et mots-clés des icônes sont en anglais.</string>
     <string name="cat_smileys">Émoticônes</string>
     <string name="cat_animals">Animaux &amp; nature</string>
     <string name="cat_food">Nourriture</string>
@@ -126,6 +145,7 @@
     <!-- Print dialog -->
     <string name="print_title">Imprimer : %1$s</string>
     <string name="print_preview">Aperçu (%1$d mm, 1 bit tel qu\'imprimé) :</string>
+    <string name="print_preview_auto">Aperçu (%1$d mm variable, 1 bit tel qu\'imprimé) :</string>
     <string name="print_paper">Papier :</string>
     <string name="print_copies">Copies :</string>
     <string name="print_counter_start">N° commence à %1$d</string>
@@ -145,11 +165,35 @@
     <string name="info_firmware">Firmware : %1$s</string>
     <string name="info_serial">Numéro de série : %1$s</string>
     <string name="info_hardware">Matériel : %1$s</string>
+    <!-- Fonts -->
+    <string name="settings_fonts">Polices</string>
+    <string name="fonts_manage">Gérer les polices personnalisées</string>
+    <string name="fonts_title">Gérer les polices</string>
+    <string name="fonts_add">Ajouter une police</string>
+    <string name="fonts_empty">Aucune police personnalisée. Utilisez « + » en haut pour ajouter des fichiers TTF ou OTF depuis votre appareil.</string>
+    <string name="fonts_source">Fichier : %1$s</string>
+    <string name="fonts_rename">Renommer</string>
+    <string name="fonts_rename_title">Nom affiché</string>
+    <string name="fonts_rename_hint">Laissez vide pour réutiliser le nom du fichier de police.</string>
+    <string name="fonts_replace">Remplacer le fichier</string>
+    <string name="fonts_delete">Supprimer</string>
+    <string name="fonts_delete_title">Supprimer « %1$s » ?</string>
+    <string name="fonts_delete_message">Les modèles conservent la référence et réafficheront la police dès qu\'elle sera rajoutée.</string>
+    <string name="fonts_missing_hint">La police « %1$s » est absente, une police par défaut est affichée.</string>
+    <string name="toast_font_added">%1$s ajoutée</string>
+    <string name="toast_fonts_added">%1$d polices ajoutées</string>
+    <string name="toast_fonts_added_partial">%1$d polices sur %2$d ajoutées</string>
+    <string name="err_font_invalid">Fichier de police non valide</string>
+    <string name="err_font_too_large">Fichier de police trop volumineux (max. 32 Mo)</string>
+    <string name="err_font_duplicate">« %1$s » est déjà ajoutée</string>
+
     <string name="settings_diagnostics">Diagnostic</string>
     <string name="settings_testtools">Outils d\'impression test (motif géométrique)</string>
     <string name="settings_experimental">Expérimental</string>
     <string name="settings_experimental_hint">Commandes d\'imprimante expérimentales, non vérifiées sur le P15. Uniquement avec une imprimante connectée ; ignorez en cas de doute.</string>
-    <string name="exp_learn_gap">Calibrer l\'écart des étiquettes</string>
+    <string name="exp_density_value">Densité d\'impression : %1$s</string>
+    <string name="exp_density_off">désactivée</string>
+    <string name="exp_density_hint">Teste si la P15 accepte la commande de densité 0x1F. 0 = désactivée (impression standard inchangée), 1 à 15 = plus foncé. Prend effet à la prochaine impression.</string>
     <string name="settings_about">À propos</string>
     <string name="about_text">LaBLEr %1$s\n\nApplication FOSS indépendante pour l\'imprimante d\'étiquettes P15 via Bluetooth LE. Le protocole a été rétro-conçu à partir de BleWebler, une version web pour navigateurs Chrome qui fonctionne sans installation. Aucun code n\'a été repris.</string>
     <string name="scan_title">Rechercher une imprimante</string>
@@ -166,7 +210,7 @@
 
     <!-- Test print -->
     <string name="testprint_title">Impression test</string>
-    <string name="testprint_geometry">Motif de test géométrique (40 mm)</string>
+    <string name="testprint_geometry">Motif de test géométrique (%1$d mm)</string>
     <string name="testprint_text_label">Échantillon de texte</string>
     <string name="testprint_show">Afficher l\'aperçu</string>
 
@@ -218,7 +262,7 @@
     <string name="print_need_printer">Une imprimante doit être connectée pour imprimer.</string>
     <string name="perm_bluetooth_missing">L\'autorisation Bluetooth est manquante. Sans elle, aucune imprimante ne peut se connecter.</string>
     <string name="print_printer_settings">Paramètres de l\'imprimante</string>
-    <string name="prop_barcode_caption">Afficher le texte</string>
+    <string name="prop_barcode_caption">Légende</string>
     <string name="prop_barcode_data">Contenu</string>
     <string name="prop_barcode_type">Type</string>
     <string name="prop_image_threshold">Seuil</string>
@@ -244,4 +288,73 @@
     <string name="qr_url">URL</string>
     <string name="qr_wifi_pw_error_wep">5 ou 13 caractères</string>
     <string name="qr_wifi_pw_error_wpa">8 à 63 caractères</string>
+    <string name="cd_view_options">Affichage</string>
+    <string name="cd_sort_options">Tri</string>
+    <string name="cd_filter_options">Filtre</string>
+    <string name="cd_sort_reset">Réinitialiser le tri</string>
+    <string name="cd_filter_reset">Réinitialiser le filtre</string>
+    <string name="menu_view_tiles">Tuiles</string>
+    <string name="menu_view_list">Liste</string>
+    <string name="sort_name">Nom</string>
+    <string name="sort_updated">Modifiée</string>
+    <string name="sort_prints">Impressions</string>
+    <string name="menu_history">Historique d\'impression</string>
+    <string name="filter_title">Filtre</string>
+    <string name="filter_media">Papier</string>
+    <string name="filter_width">Largeur de ruban</string>
+    <string name="filter_length">Longueur</string>
+    <string name="filter_printer">Imprimante</string>
+    <string name="filter_other">Plus</string>
+    <string name="filter_favorites_only">Favoris uniquement</string>
+    <string name="filter_has_code">Avec code</string>
+    <string name="filter_reset">Réinitialiser</string>
+    <string name="filter_matches">%1$d étiquettes</string>
+    <string name="filter_width_mm">%1$d mm</string>
+    <string name="filter_option_count">%1$s (%2$d)</string>
+    <string name="length_upto">jusqu\'à %1$d mm</string>
+    <string name="length_range">%1$d-%2$d mm</string>
+    <string name="length_over">plus de %1$d mm</string>
+    <string name="family_phomemo">Marklife</string>
+    <string name="family_dymo">Dymo</string>
+    <string name="field_margin_mm">Marge (mm)</string>
+    <string name="cd_more">Un de plus</string>
+    <string name="cd_less">Un de moins</string>
+    <string name="settings_calibration">Calibrage</string>
+    <string name="settings_calibration_hint">Valeurs qui n\'ont pas pu être établies sans l\'imprimante. Une modification s\'applique à la prochaine impression. Laissez un champ vide pour la valeur fournie avec l\'application.</string>
+    <string name="calib_reset">Revenir aux valeurs par défaut</string>
+    <string name="calib_reset_length">Réinitialiser</string>
+    <string name="calib_reset_confirm_title">Réinitialiser le calibrage ?</string>
+    <string name="calib_reset_confirm_text">La longueur imprimée suivra de nouveau la valeur par défaut.</string>
+    <string name="calib_default">Par défaut : %1$s</string>
+    <string name="calib_dots_per_mm">Points par mm</string>
+    <string name="calib_length_title">Calibrer la longueur imprimée</string>
+    <string name="calib_length_action">Calibrer</string>
+    <string name="calib_length_body">Mesurez entre les deux repères du bord inférieur, de centre à centre. Cela devrait faire environ %1$s mm, mais saisissez la longueur exacte mesurée (p. ex. %2$s mm) pour que l\'impression soit plus précise.</string>
+    <string name="calib_length_field">Longueur mesurée</string>
+    <string name="calib_length_implausible">C\'est très loin des %1$s mm attendus. Avez-vous mesuré les graduations en millimètres du bord supérieur au lieu des deux repères du bas ?</string>
+    <string name="calib_length_current">%1$s au lieu de %2$s points par mm</string>
+    <string name="calib_length_dpi">(%1$s au lieu de %2$s ppp)</string>
+    <string name="calib_length_measured">Dernière mesure : %1$s mm</string>
+    <string name="calib_length_none">Non calibré, la valeur par défaut s\'applique</string>
+    <string name="calib_head_dots">Points imprimables sur la largeur de la tête</string>
+    <string name="calib_row_bit_offset">Décalage de ligne dans la colonne</string>
+    <string name="calib_reverse_column_bytes">Inverser l\'ordre des octets d\'une colonne</string>
+    <string name="calib_await_print_result">Attendre le compte rendu de l\'imprimante</string>
+    <string name="about_thanks_title">Merci</string>
+    <string name="about_thanks_dymo">%1$s pour le protocole du LetraTag 200B</string>
+    <string name="err_printer_mismatch">Cette étiquette a été conçue pour une autre imprimante</string>
+    <string name="err_media_unsupported">L\'imprimante connectée ne gère pas ce type de papier</string>
+    <string name="err_mtu_too_small">Ce téléphone a négocié une taille de paquet Bluetooth trop petite pour cette imprimante (%1$d octets nécessaires)</string>
+    <string name="err_no_cassette">Pas de cassette de ruban dans l\'imprimante</string>
+    <string name="err_battery_too_low">Batterie trop faible pour imprimer</string>
+    <string name="err_print_canceled">Impression annulée sur l\'imprimante</string>
+    <string name="code_hint_qr">Carré, celui qui contient le plus</string>
+    <string name="code_hint_rmqr">Garde de gros points sur ruban étroit</string>
+    <string name="code_hint_datamatrix">Compact, courant dans l\'industrie</string>
+    <string name="code_hint_code128">N\'importe quel texte, le choix habituel</string>
+    <string name="code_hint_ean13">Commerce, exactement 13 chiffres</string>
+    <string name="code_hint_upca">Commerce, exactement 12 chiffres</string>
+    <string name="code_hint_code39">Majuscules et chiffres, très répandu</string>
+    <string name="code_hint_itf">Chiffres uniquement, toujours par paires</string>
+    <string name="size_auto">Auto</string>
 </resources>

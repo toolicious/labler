@@ -41,6 +41,8 @@ import io.github.toolicious.labler.R
 import io.github.toolicious.labler.ble.PrinterState
 import io.github.toolicious.labler.printer.MediaType
 import io.github.toolicious.labler.printer.MonoImage
+import io.github.toolicious.labler.printer.PrinterFamily
+import io.github.toolicious.labler.printer.PrinterProtocols
 import io.github.toolicious.labler.render.MonoConverter
 
 /**
@@ -51,6 +53,7 @@ import io.github.toolicious.labler.render.MonoConverter
 @Composable
 fun PrintSheet(
     image: MonoImage,
+    family: PrinterFamily,
     initialMedia: MediaType,
     onDismiss: () -> Unit,
     onPrinted: (copies: Int, media: MediaType) -> Unit = { _, _ -> },
@@ -62,8 +65,11 @@ fun PrintSheet(
     val printerState by vm.printerState.collectAsState()
     val savedPrinter by vm.savedPrinter.collectAsState(initial = null)
 
+    val protocol = PrinterProtocols.of(family)
     var copies by remember { mutableIntStateOf(1) }
-    var media by remember { mutableStateOf(initialMedia) }
+    var media by remember {
+        mutableStateOf(initialMedia.takeIf { it in protocol.supportedMedia } ?: MediaType.CONTINUOUS)
+    }
     val preview = remember(image) { MonoConverter.toBitmap(image).asImageBitmap() }
 
     val view = LocalView.current
@@ -80,13 +86,16 @@ fun PrintSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = { if (!working) onDismiss() }) {
+    // Closable while a job runs: the print lives in the application scope and carries on,
+    // and the status chip keeps showing it. Holding the sheet shut left the whole app
+    // looking frozen for as long as the printer stayed quiet.
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.action_print), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
 
             Text(
-                stringResource(R.string.print_preview, image.width / 8),
+                stringResource(R.string.print_preview, protocol.geometry.columnsToMm(image.width)),
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(4.dp))
@@ -95,32 +104,40 @@ fun PrintSheet(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(image.width.toFloat() / image.height)
+                    // In millimeters, not in dots: the raster's columns are not as far apart
+                    // as its rows, so its own proportions are not the tape's.
+                    .aspectRatio(
+                        (image.width / protocol.geometry.feedDotsPerMm) /
+                            (image.height / protocol.geometry.headDotsPerMm)
+                    )
                     .border(1.dp, MaterialTheme.colorScheme.outline),
                 contentScale = ContentScale.FillBounds,
                 filterQuality = FilterQuality.None
             )
             Spacer(Modifier.height(12.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(stringResource(R.string.print_paper), style = MaterialTheme.typography.bodyMedium)
-                FilterChip(
-                    selected = media == MediaType.DIE_CUT,
-                    onClick = { media = MediaType.DIE_CUT },
-                    label = { Text(stringResource(R.string.media_die_cut)) },
-                    enabled = !working
-                )
-                FilterChip(
-                    selected = media == MediaType.CONTINUOUS,
-                    onClick = { media = MediaType.CONTINUOUS },
-                    label = { Text(stringResource(R.string.media_continuous)) },
-                    enabled = !working
-                )
+            // A printer that knows only one paper type is not asked which one to use.
+            if (protocol.supportedMedia.size > 1) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(stringResource(R.string.print_paper), style = MaterialTheme.typography.bodyMedium)
+                    FilterChip(
+                        selected = media == MediaType.DIE_CUT,
+                        onClick = { media = MediaType.DIE_CUT },
+                        label = { Text(stringResource(R.string.media_die_cut)) },
+                        enabled = !working
+                    )
+                    FilterChip(
+                        selected = media == MediaType.CONTINUOUS,
+                        onClick = { media = MediaType.CONTINUOUS },
+                        label = { Text(stringResource(R.string.media_continuous)) },
+                        enabled = !working
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
             }
-            Spacer(Modifier.height(8.dp))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -175,7 +192,7 @@ fun PrintSheet(
                     onClick = { vm.print(image, media, copies) },
                     enabled = !working && printerState is PrinterState.Ready
                 ) { Text(stringResource(R.string.action_print)) }
-                OutlinedButton(onClick = onDismiss, enabled = !working) { Text(stringResource(R.string.action_cancel)) }
+                OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
             Spacer(Modifier.height(24.dp))
         }

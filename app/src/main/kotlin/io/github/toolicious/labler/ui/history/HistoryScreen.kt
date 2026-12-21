@@ -36,19 +36,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.toolicious.labler.R
 import io.github.toolicious.labler.data.PrintHistoryEntry
 import io.github.toolicious.labler.model.LabelSpec
 import io.github.toolicious.labler.printer.MonoImage
+import io.github.toolicious.labler.render.FontRegistry
 import io.github.toolicious.labler.render.LabelRenderer
+import io.github.toolicious.labler.ui.components.appDateTimeFormat
 import io.github.toolicious.labler.ui.components.rememberBlePermissionRunner
 import io.github.toolicious.labler.ui.print.PrintSheet
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,6 +111,7 @@ fun HistoryScreen(onBack: () -> Unit, vm: HistoryViewModel = viewModel()) {
     reprint?.let { (image, entry) ->
         PrintSheet(
             image = image,
+            family = entry.spec.family,
             initialMedia = entry.spec.media,
             onDismiss = { reprint = null }
         )
@@ -123,7 +126,7 @@ private fun HistoryCard(
 ) {
     Card {
         Column(Modifier.padding(12.dp)) {
-            val bitmap = remember(entry.id) {
+            val bitmap = remember(entry.id, FontRegistry.revision) {
                 LabelRenderer.render(entry.spec, entry.elements).asImageBitmap()
             }
             Image(
@@ -131,16 +134,22 @@ private fun HistoryCard(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(entry.spec.lengthPx.toFloat() / LabelSpec.PRINT_HEIGHT_PX)
+                    .aspectRatio(entry.spec.lengthPx.toFloat() / entry.spec.printHeightPx)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 contentScale = ContentScale.FillBounds
             )
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(entry.templateName, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                    val dateText = remember(entry.id) {
-                        SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMANY).format(Date(entry.printedAt))
+                    Text(
+                        entry.templateName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val context = LocalContext.current
+                    val dateText = remember(entry.id, context) {
+                        appDateTimeFormat(context).format(Date(entry.printedAt))
                     }
                     Text(
                         stringResource(

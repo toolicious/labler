@@ -1,6 +1,7 @@
 package io.github.toolicious.labler.data
 
 import io.github.toolicious.labler.model.LabelTemplate
+import io.github.toolicious.labler.printer.PrinterFamily
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -13,6 +14,8 @@ data class BackupSettings(
     val defaultDieCut: Boolean? = null,
     val printerAddress: String? = null,
     val printerName: String? = null,
+    /** Absent in a backup written before families existed, which read as the default. */
+    val printerFamily: String? = null,
     val language: String? = null,
 )
 
@@ -26,6 +29,10 @@ data class BackupFile(
 /**
  * Full backup: export all templates plus app settings to a JSON file
  * and read them back in. The templates are self-contained (incl. image Base64).
+ *
+ * Custom fonts are deliberately not part of a backup. Only the reference travels along, inside
+ * the elements, which keeps backups small and avoids handing on licensed font files. On a device
+ * without that font a template shows its fallback until the font is added there as well.
  */
 class BackupRepository(
     private val templates: TemplateRepository,
@@ -46,6 +53,7 @@ class BackupRepository(
                 defaultDieCut = settings.defaultDieCut.first(),
                 printerAddress = printer?.address,
                 printerName = printer?.name,
+                printerFamily = printer?.family?.name,
                 language = languageTag,
             ),
         )
@@ -79,7 +87,11 @@ class BackupRepository(
             settings.saveDefaultLabel(s.defaultTapeWidthMm, s.defaultLengthMm, s.defaultDieCut)
         }
         if (s.printerAddress != null) {
-            settings.savePrinter(s.printerAddress, s.printerName ?: s.printerAddress)
+            settings.savePrinter(
+                s.printerAddress,
+                s.printerName ?: s.printerAddress,
+                PrinterFamily.ofName(s.printerFamily),
+            )
         }
     }
 }
