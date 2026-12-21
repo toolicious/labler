@@ -482,7 +482,7 @@ fun SettingsScreen(
             // stays a probe for development instead of something a release offers. The protocol
             // side is untouched, and a level saved in a debug build keeps working.
             val printerFamily = (state as? PrinterState.Ready)?.family
-                ?: saved?.family
+                ?: saved?.effectiveFamily
                 ?: PrinterFamily.DEFAULT
             if (BuildConfig.DEBUG && PrinterProtocols.of(printerFamily).supportsDensity) {
                 Spacer(Modifier.height(16.dp))

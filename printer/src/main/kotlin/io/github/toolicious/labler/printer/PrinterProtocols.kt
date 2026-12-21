@@ -3,7 +3,8 @@ package io.github.toolicious.labler.printer
 /** Registry of the printer families the app supports. */
 object PrinterProtocols {
 
-    private val BASE: List<PrinterProtocol> = listOf(PhomemoProtocol, DymoProtocol.DEFAULT)
+    private val BASE: List<PrinterProtocol> =
+        listOf(PhomemoProtocol, GoojprtProtocol, DymoProtocol.DEFAULT)
 
     @Volatile
     private var resolved: List<PrinterProtocol> = BASE

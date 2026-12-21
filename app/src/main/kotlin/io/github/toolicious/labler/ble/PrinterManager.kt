@@ -94,7 +94,7 @@ class PrinterManager(
             val device = adapter.getRemoteDevice(saved.address)
             runCatching {
                 connectInternal(
-                    device, saved.name, saved.family,
+                    device, saved.name, saved.effectiveFamily,
                     autoConnect = true, connectTimeoutMs = null, retries = 1,
                 )
             }.onFailure {
@@ -114,7 +114,9 @@ class PrinterManager(
                 showTransientError(context.getString(R.string.err_bt_off))
                 return@launch
             }
-            runCatching { connect(adapter.getRemoteDevice(saved.address), saved.name, saved.family) }
+            runCatching {
+                connect(adapter.getRemoteDevice(saved.address), saved.name, saved.effectiveFamily)
+            }
         }
     }
 

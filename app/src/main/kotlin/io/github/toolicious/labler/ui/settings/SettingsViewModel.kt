@@ -59,7 +59,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
      * whole section.
      */
     val calibrationFamily = combine(printerState, savedPrinter) { state, saved ->
-        val family = (state as? PrinterState.Ready)?.family ?: saved?.family
+        val family = (state as? PrinterState.Ready)?.family ?: saved?.effectiveFamily
         family?.takeIf { PrinterProtocols.baseOf(it).tunables.isNotEmpty() }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
